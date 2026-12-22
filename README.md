@@ -62,7 +62,7 @@ The app follows the [GGG third-party policy](https://www.pathofexile.com/develop
 - It sends requests to the trade site only for MARKET and CURRENCY cards, and only when `price.enabled` or `currency.tradePrices` is `true`. It reads poe.ninja for exchange prices when `currency.exchangePrices` is `true`.
 - It reads the clipboard once for each clipboard change, and only when the window in front is the game. The game window has the title `Path of Exile 2` and the class `POEWindowClass`.
 - Text that is not a PoE2 item is ignored and not logged.
-- The card does not take focus. Mouse clicks go through it to the game.
+- The card does not take focus. A click on the card closes it. The click goes to the card only, never to the game.
 
 ## Price check
 
@@ -132,7 +132,7 @@ Put the published folder in a location you can write to, for example `C:\Tools`.
 2. Start the game.
 3. Put the cursor on an item and push Ctrl+C.
 
-The card hides after `overlaySeconds`. A new item replaces the old card.
+The card stays until you click it (left or right mouse button). The click goes to the card only, not to the game, and the game keeps the focus. A new item replaces the old card. Set `overlaySeconds` to hide the card after a time.
 
 Tray menu (right-click the icon):
 
@@ -155,7 +155,7 @@ The app loads `rules.json` again when you save it. If the file has an error, a t
 
 | Field | Type | Meaning |
 |---|---|---|
-| `overlaySeconds` | number > 0 | Seconds before the card hides. |
+| `overlaySeconds` | number ≥ 0 | Seconds before the card hides. 0: the card stays until you click it. |
 | `preferRegalShards` | true / false | `true`: rare items that match no other rule get DISENCHANT. `false`: they get VENDOR. |
 | `market.minGoodStats` | number | Good stats a rare item needs for MARKET. |
 | `market.minLife` | object | Item class → minimum life for a good stat. It must have a `"default"` entry. |

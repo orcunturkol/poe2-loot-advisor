@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -7,8 +7,8 @@ using LootAdvisor.Core;
 namespace LootAdvisor.App;
 
 /// <summary>
-/// The decision card. It is always on top, it never takes focus,
-/// and mouse clicks go through it to the game.
+/// The decision card. It is always on top and it never takes focus.
+/// A click on the card closes it. The click goes to the card only, never to the game.
 /// </summary>
 public partial class OverlayWindow : Window
 {
@@ -21,16 +21,31 @@ public partial class OverlayWindow : Window
         InitializeComponent();
         _hideTimer.Tick += (_, _) => { _hideTimer.Stop(); Hide(); };
 
-        SourceInitialized += (_, _) => MakeClickThrough();
+        SourceInitialized += (_, _) => MakeNoActivate();
         _hwnd = new WindowInteropHelper(this).EnsureHandle(); // create the window now, so the first card is fast
     }
 
-    private void MakeClickThrough()
+    private void MakeNoActivate()
     {
         var hwnd = new WindowInteropHelper(this).Handle;
         var style = (long)Native.GetWindowLongPtr(hwnd, Native.GWL_EXSTYLE);
-        style |= Native.WS_EX_TRANSPARENT | Native.WS_EX_LAYERED | Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW;
+        style |= Native.WS_EX_LAYERED | Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW;
         Native.SetWindowLongPtr(hwnd, Native.GWL_EXSTYLE, (nint)style);
+        HwndSource.FromHwnd(hwnd).AddHook(KeepGameFocus);
+    }
+
+    // A click on the card must not take focus from the game.
+    private static nint KeepGameFocus(nint hwnd, int msg, nint wParam, nint lParam, ref bool handled)
+    {
+        if (msg != Native.WM_MOUSEACTIVATE) return 0;
+        handled = true;
+        return Native.MA_NOACTIVATE;
+    }
+
+    private void Card_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        _hideTimer.Stop();
+        Hide();
     }
 
     /// <summary>Shows the card next to the cursor. A new card replaces the old one.</summary>
@@ -51,6 +66,7 @@ public partial class OverlayWindow : Window
         Show();
 
         _hideTimer.Stop();
+        if (seconds <= 0) return; // 0: the card stays until you click it
         _hideTimer.Interval = TimeSpan.FromSeconds(seconds);
         _hideTimer.Start();
     }
@@ -63,6 +79,7 @@ public partial class OverlayWindow : Window
     {
         SetLine(PriceText, text);
         if (!IsVisible) return; // the card stays where it is, so it does not jump to the cursor
+        if (!_hideTimer.IsEnabled) return; // the card stays until you click it
         _hideTimer.Stop();
         _hideTimer.Start();
     }

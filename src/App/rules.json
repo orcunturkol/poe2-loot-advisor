@@ -1,6 +1,6 @@
-{
+﻿{
   // Seconds before the card hides.
-  "overlaySeconds": 4,
+  "overlaySeconds": 0,
 
   // true: rare items that match no other rule go to DISENCHANT (Regal Shard).
   // false: they go to VENDOR (gold).

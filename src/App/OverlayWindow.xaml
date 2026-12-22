@@ -3,15 +3,18 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
-        IsHitTestVisible="False" ResizeMode="NoResize" SizeToContent="WidthAndHeight"
+        Cursor="Hand" ResizeMode="NoResize" SizeToContent="WidthAndHeight"
         FontFamily="Fontin, Fontin SmallCaps, Segoe UI">
     <Border x:Name="Card" CornerRadius="0" BorderThickness="1" Padding="10,8"
-            Background="#F00C0907" MinWidth="160" MaxWidth="320">
+            Background="#F00C0907" MinWidth="160" MaxWidth="320"
+            MouseLeftButtonUp="Card_Click" MouseRightButtonUp="Card_Click">
         <StackPanel>
-            <StackPanel Orientation="Horizontal">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="✕" FontFamily="Segoe UI" FontSize="13" Margin="12,0,0,0"
+                           Foreground="#7F7F7F" VerticalAlignment="Top" ToolTip="Click the card to close it"/>
                 <Ellipse x:Name="Dot" Width="12" Height="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
                 <TextBlock x:Name="VerdictText" FontSize="17" FontFamily="Fontin SmallCaps, Fontin, Segoe UI"/>
-            </StackPanel>
+            </DockPanel>
             <ItemsControl x:Name="ReasonList" Margin="20,4,0,0" FontSize="14" Foreground="#8888FF"/>
             <TextBlock x:Name="CraftText" Margin="20,6,0,0" FontSize="12" Foreground="#F2C33A" TextWrapping="Wrap"/>
             <TextBlock x:Name="PriceText" Margin="20,6,0,0" FontSize="13"

@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using LootAdvisor.Core;
 
 namespace LootAdvisor.Tests;
@@ -10,7 +10,7 @@ public class RulesTests
     {
         var rules = Rules.Load(Path.Combine(AppContext.BaseDirectory, "rules.json"));
         Assert.False(rules.PreferRegalShards);
-        Assert.True(rules.OverlaySeconds > 0);
+        Assert.True(rules.OverlaySeconds >= 0);
         Assert.True(rules.Market.Defence.ContainsKey("body armours"));
         Assert.Equal("Artificer's Shard", rules.Salvage.SocketMaterial);
     }
@@ -22,14 +22,21 @@ public class RulesTests
     }
 
     [Theory]
-    [InlineData("0")]
     [InlineData("-1")]
-    public void Overlay_seconds_must_be_positive(string value)
+    [InlineData("-0.5")]
+    public void Overlay_seconds_must_not_be_negative(string value)
     {
         var shipped = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "rules.json"));
-        var bad = shipped.Replace("\"overlaySeconds\": 4", $"\"overlaySeconds\": {value}");
+        var bad = shipped.Replace("\"overlaySeconds\": 0", $"\"overlaySeconds\": {value}");
         Assert.NotEqual(shipped, bad);
         Assert.ThrowsAny<JsonException>(() => Rules.Parse(bad));
+    }
+
+    [Fact]
+    public void Shipped_card_stays_until_clicked()
+    {
+        var rules = Rules.Load(Path.Combine(AppContext.BaseDirectory, "rules.json"));
+        Assert.Equal(0, rules.OverlaySeconds);
     }
 
     [Fact]

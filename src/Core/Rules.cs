@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace LootAdvisor.Core;
 
@@ -26,8 +26,8 @@ public sealed record Rules
     {
         var rules = JsonSerializer.Deserialize<Rules>(json, Options)
                     ?? throw new JsonException("rules.json is empty.");
-        if (!(rules.OverlaySeconds > 0))
-            throw new JsonException("overlaySeconds must be greater than 0.");
+        if (!(rules.OverlaySeconds >= 0))
+            throw new JsonException("overlaySeconds must be 0 or more (0: the card stays until you click it).");
         if (rules.Price.MinRollPercent is <= 0 or > 100)
             throw new JsonException("price.minRollPercent must be between 1 and 100.");
         if (rules.Price.Listings is < 1 or > 10)

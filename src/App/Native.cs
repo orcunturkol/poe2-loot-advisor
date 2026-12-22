@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Text;
 
 namespace LootAdvisor.App;
@@ -10,6 +10,8 @@ namespace LootAdvisor.App;
 internal static class Native
 {
     public const int WM_CLIPBOARDUPDATE = 0x031D;
+    public const int WM_MOUSEACTIVATE = 0x0021;
+    public const int MA_NOACTIVATE = 3;
 
     public const int GWL_EXSTYLE = -20;
     public const long WS_EX_TRANSPARENT = 0x00000020;
