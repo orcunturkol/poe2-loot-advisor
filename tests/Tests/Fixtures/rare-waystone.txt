@@ -1,0 +1,26 @@
+Item Class: Waystones
+Rarity: Rare
+Mystic Edge
+Waystone (Tier 5)
+--------
+Monster Level: 69
+Revives Available: 1 (augmented)
+Item Rarity: +24% (augmented)
+Pack Size: +14% (augmented)
+Monster Effectiveness: +16% (augmented)
+Waystone Drop Chance: +60% (augmented)
+--------
+Item Level: 69
+--------
+{ Prefix Modifier "Infernal" (Tier: 1) }
+Monsters deal 9(5-9)% of Damage as Extra Fire
+{ Prefix Modifier "Precise" (Tier: 1) }
+Monsters have 17(10-20)% increased Accuracy Rating
+{ Suffix Modifier "of Hexwarding" (Tier: 1) }
+30(30-20)% less effect of Curses on Monsters
+{ Suffix Modifier "of Drought" (Tier: 1) }
+Players gain 24(24-20)% reduced Flask Charges
+{ Suffix Modifier "of the Prism" (Tier: 1) }
++21(20-24)% Monster Elemental Resistances
+--------
+Can be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.

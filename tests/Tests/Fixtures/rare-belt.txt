@@ -1,0 +1,27 @@
+Item Class: Belts
+Rarity: Rare
+Hypnotic Snare
+Fine Belt
+--------
+Requires: Level 62
+--------
+Item Level: 68
+--------
+{ Implicit Modifier }
+Flasks gain 0.28(0.25-0.33) charges per Second
+{ Implicit Modifier — Charm }
+Has 2(1-2) Charm Slots
+--------
+{ Prefix Modifier "Stalwart" (Tier: 7) — Life }
++41(40-59) to maximum Life
+{ Prefix Modifier "Teal" (Tier: 6) — Mana }
++53(35-54) to maximum Mana
+{ Prefix Modifier "Renewing" (Tier: 4) — Life }
+17(17-22)% increased Flask Life Recovery rate
+{ Suffix Modifier "of the Storm" (Tier: 6) — Elemental, Lightning, Resistance }
++20(16-20)% to Lightning Resistance
+{ Suffix Modifier "of the Goliath" (Tier: 4) — Attribute }
++26(25-27) to Strength
+{ Crafted Suffix Modifier "of the Volcano" (Tier: 3) — Elemental, Fire, Resistance }
++33(31-35)% to Fire Resistance
+

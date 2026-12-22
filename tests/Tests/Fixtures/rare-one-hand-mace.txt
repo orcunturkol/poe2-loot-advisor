@@ -1,0 +1,25 @@
+Item Class: One Hand Maces
+Rarity: Rare
+Wrath Brand
+Lumen Mace
+--------
+Physical Damage: 37-62
+Fire Damage: 15-29 (fire)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.45
+--------
+Requires: Level 54, 96 (unmet) Str
+--------
+Item Level: 71
+--------
+{ Implicit Modifier }
+Your Strikes are Holyflame Boosted once every 8 seconds
+--------
+{ Prefix Modifier "Burning" (Tier: 7) — Damage, Elemental, Fire, Attack }
+Adds 15(13-19) to 29(21-29) Fire Damage
+{ Prefix Modifier "Reliable" (Tier: 8) — Attack }
++35(33-60) to Accuracy Rating
+{ Suffix Modifier "of the Leviathan" (Tier: 2) — Attribute }
++29(28-30) to Strength
+{ Suffix Modifier "of Osmosis" (Tier: 7) — Mana }
+Gain 5(4-5) Mana per enemy killed

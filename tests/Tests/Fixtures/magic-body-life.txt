@@ -1,0 +1,18 @@
+Item Class: Body Armours
+Rarity: Magic
+Rotund Tournament Mail of Resurgence
+--------
+Armour: 273
+Evasion Rating: 248
+--------
+Requires: Level 67, 67 Str, 67 Dex
+--------
+Item Level: 70
+--------
+{ Implicit Modifier — Elemental, Cold, Resistance }
++24(20-25)% to Cold Resistance
+--------
+{ Prefix Modifier "Rotund" (Tier: 7) — Life }
++101(100-119) to maximum Life
+{ Suffix Modifier "of Resurgence" (Tier: 3) — Life }
+27.8(23.1-29) Life Regeneration per second

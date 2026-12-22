@@ -1,0 +1,36 @@
+Item Class: Body Armours
+Rarity: Rare
+Kraken Sanctuary
+Reckoner Jacket
+--------
+Quality: +20% (augmented)
+Evasion Rating: 605 (augmented)
+Energy Shield: 190 (augmented)
+--------
+Requires: Level 61, 62 Dex, 62 Int
+--------
+Sockets: S S 
+--------
+Item Level: 70
+--------
++18% to Fire Resistance (rune)
++18% to Cold Resistance (rune)
+--------
+{ Implicit Modifier }
+Gain 1 Tailwind when you enter Stealth
+--------
+{ Prefix Modifier "Evanescent" (Tier: 4) — Evasion, Energy Shield }
+74(68-79)% increased Evasion and Energy Shield
+{ Prefix Modifier "Fecund" (Tier: 4) — Life }
++162(160-179) to maximum Life
+{ Prefix Modifier "Chaser's" (Tier: 4) — Evasion, Energy Shield }
++18(15-21) to Evasion Rating
++7(7-8) to maximum Energy Shield
+26(21-26)% increased Evasion and Energy Shield
+{ Suffix Modifier "of the Yeti" (Tier: 5) — Elemental, Cold, Resistance }
++25(21-25)% to Cold Resistance
+{ Suffix Modifier "of Damping" (Tier: 5) — Elemental, Fire, Ailment }
+36(36-40)% reduced Ignite Duration on you
+{ Suffix Modifier "of the Furnace" (Tier: 4) — Elemental, Fire, Resistance }
++29(26-30)% to Fire Resistance
+

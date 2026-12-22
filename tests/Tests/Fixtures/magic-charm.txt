@@ -1,0 +1,23 @@
+Item Class: Charms
+Rarity: Magic
+Mistbound Ruby Charm of the Sylvan
+--------
+Lasts 4 Seconds
+Consumes 20 of 40 Charges on use
+Currently has 40 Charges
++25% to Fire Resistance
+--------
+Requires: Level 36
+--------
+Item Level: 69
+--------
+{ Implicit Modifier }
+Used when you take Fire damage from a Hit
+--------
+{ Prefix Modifier "Mistbound" (Tier: 6) — Charm, Mana }
+Recover 72(55-75) Mana when Used
+{ Suffix Modifier "of the Sylvan" (Tier: 1) }
+Gains 0.25 Charges per Second
+--------
+Used automatically when condition is met. Can only hold charges while in belt. Refill at Wells or by killing monsters.
+

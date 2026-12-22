@@ -1,0 +1,138 @@
+{
+  // Seconds before the card hides.
+  "overlaySeconds": 4,
+
+  // true: rare items that match no other rule go to DISENCHANT (Regal Shard).
+  // false: they go to VENDOR (gold).
+  "preferRegalShards": false,
+
+  "market": {
+    // A rare item with this many good stats goes to the market.
+    "minGoodStats": 3,
+
+    // Life for one good stat. Key: item class. "default" is for the other classes.
+    "minLife": {
+      "default": 80,
+      "Body Armours": 120,
+      "Shields": 100,
+      "Helmets": 70,
+      "Gloves": 70,
+      "Boots": 70
+    },
+
+    // Each element (fire, cold, lightning) at or above this value is one good stat.
+    "minResistance": 30,
+    // If no element reaches minResistance, a total at or above this value is one good stat.
+    "minTotalResistance": 60,
+
+    "minSpirit": 40,
+    "minBootsMovementSpeed": 25,
+
+    // Boots with minBootsMovementSpeed and this total resistance go to the market alone.
+    "bootsComboMinTotalResistance": 40,
+
+    // An explicit mod with this tier or better (Tier 1 is the best) and one of these tags is one good stat.
+    // A mod with a life, resistance, movement speed or spirit line is not counted again here.
+    "maxGoodTier": 2,
+    "tierTags": [ "Damage", "Critical", "Speed", "Energy Shield", "Evasion", "Armour" ],
+
+    // true: mods from socketed runes count for the market. false: they do not (a buyer can replace the rune).
+    "countRuneMods": true,
+
+    // A rare weapon at or above this physical DPS goes to the market alone.
+    "minWeaponPhysicalDps": 170,
+
+    // A rare weapon at or above this total DPS (physical + elemental) goes to the market alone.
+    "minWeaponDps": {
+      "default": 200,
+      "Two Hand Maces": 350,
+      "Two Hand Swords": 350,
+      "Two Hand Axes": 350,
+      "Quarterstaves": 300,
+      "Bows": 300,
+      "Crossbows": 300,
+      "Spears": 250
+    },
+
+    // One value at or above its threshold counts as one good stat. Use null to disable a defence.
+    "defence": {
+      "Body Armours": { "armour": 900, "evasion": 900, "energyShield": 300 },
+      "Helmets":      { "armour": 450, "evasion": 450, "energyShield": 150 },
+      "Gloves":       { "armour": 300, "evasion": 300, "energyShield": 100 },
+      "Boots":        { "armour": 300, "evasion": 300, "energyShield": 100 },
+      "Shields":      { "armour": 500, "evasion": 500, "energyShield": null },
+      "Bucklers":     { "armour": null, "evasion": 400, "energyShield": null },
+      "Foci":         { "armour": null, "evasion": null, "energyShield": 150 }
+    },
+
+    // One value at or above its threshold sends the item to the market alone.
+    "defenceAlone": {
+      "Helmets": { "armour": null, "evasion": null, "energyShield": 500 }
+    }
+  },
+
+  "salvage": {
+    "socketMaterial": "Artificer's Shard",
+
+    // Per item class. Quality on a class that is not in this list does not cause SALVAGE.
+    "qualityMaterials": {
+      "Body Armours": "Armourer's Scrap",
+      "Helmets": "Armourer's Scrap",
+      "Gloves": "Armourer's Scrap",
+      "Boots": "Armourer's Scrap",
+      "Shields": "Armourer's Scrap",
+      "Bucklers": "Armourer's Scrap",
+      "Foci": "Armourer's Scrap",
+
+      "One Hand Maces": "Blacksmith's Whetstone",
+      "Two Hand Maces": "Blacksmith's Whetstone",
+      "One Hand Swords": "Blacksmith's Whetstone",
+      "Two Hand Swords": "Blacksmith's Whetstone",
+      "One Hand Axes": "Blacksmith's Whetstone",
+      "Two Hand Axes": "Blacksmith's Whetstone",
+      "Quarterstaves": "Blacksmith's Whetstone",
+      "Spears": "Blacksmith's Whetstone",
+      "Flails": "Blacksmith's Whetstone",
+      "Claws": "Blacksmith's Whetstone",
+      "Daggers": "Blacksmith's Whetstone",
+      "Bows": "Blacksmith's Whetstone",
+      "Crossbows": "Blacksmith's Whetstone",
+
+      "Wands": "Arcanist's Etcher",
+      "Staves": "Arcanist's Etcher",
+      "Sceptres": "Arcanist's Etcher"
+    }
+  },
+
+  "craft": {
+    // true: the card shows "Try crafting" for a normal, magic or rare item with good stats.
+    // Not for corrupted items, and not for a rare item with 6 mods (no open affix).
+    "enabled": true,
+    "minGoodStats": 1
+  },
+
+  "price": {
+    // true: the MARKET card asks the PoE2 trade site for the cheapest similar listings.
+    // The app never sends input to the game. It obeys the trade site rate limits.
+    "enabled": true,
+    "league": "Conquerors of Wraeclast",
+    // "securable" = instant buyout listings. "online" = sellers that are online now.
+    "status": "securable",
+    // The search asks for this percent of the item's values (85 = values at least 85% of yours).
+    "minRollPercent": 85,
+    // How many of the cheapest listings to read (1-10).
+    "listings": 10
+  },
+
+  "currency": {
+    // true: currency cards show the exchange price from poe.ninja (built from the in-game Currency Exchange).
+    "exchangePrices": true,
+    // true: currency cards also show the cheapest bulk offers on the trade site (/api/trade2/exchange).
+    "tradePrices": true,
+    // poe.ninja categories. The league comes from price.league.
+    "ninjaTypes": [ "Currency", "Fragments", "Runes", "Essences", "Ritual", "Expedition", "Delirium",
+                    "Breach", "Abyss", "UncutGems", "SoulCores", "Verisium", "Forgemarks", "Idols" ],
+    // "online" or "any"
+    "tradeStatus": "online"
+  }
+}

@@ -1,0 +1,35 @@
+Item Class: Daggers
+Rarity: Rare
+Kraken Etcher
+Charged Dirk
+--------
+Quality: +20% (augmented)
+Physical Damage: 13-69 (augmented)
+Elemental Damage: 19-30 (cold), 3-21 (lightning)
+Critical Hit Chance: 15.00%
+Attacks per Second: 2.09 (augmented)
+--------
+Requires: Level 58, 66 Dex, 47 Int
+--------
+Sockets: S 
+--------
+Item Level: 65
+--------
+18% increased Physical Damage (rune)
+--------
+{ Implicit Modifier }
+Impales inflicted with this Weapon are Electrified
+--------
+{ Prefix Modifier "Hunter's" (Tier: 3) — Attack }
++240(237-346) to Accuracy Rating
+{ Prefix Modifier "Overpowering" (Tier: 2) — Damage, Elemental, Fire, Cold, Lightning }
+85(73-86)% increased Elemental Damage with Attacks
+{ Prefix Modifier "Freezing" (Tier: 6) — Damage, Elemental, Cold, Attack }
+Adds 19(17-20) to 30(26-32) Cold Damage
+{ Suffix Modifier "of Valour" (Tier: 3) — Life }
+Gain 44(41-53) Life per enemy killed
+{ Suffix Modifier "of Rejuvenation" (Tier: 4) — Life, Attack }
+Grants 2 Life per Enemy Hit
+{ Suffix Modifier "of Infamy" (Tier: 2) — Attack, Speed }
+23(23-25)% increased Attack Speed
+

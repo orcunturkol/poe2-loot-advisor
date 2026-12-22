@@ -1,0 +1,16 @@
+Item Class: Boots
+Rarity: Magic
+Stallion's Faithful Leggings of Reinforced Skin
+--------
+Armour: 134
+Energy Shield: 37
+--------
+Requires: Level 65, 47 Str, 47 Int
+--------
+Item Level: 71
+--------
+{ Prefix Modifier "Stallion's" (Tier: 4) — Speed }
+20% increased Movement Speed
+{ Suffix Modifier "of Reinforced Skin" (Tier: 10) }
++22(12-29) to Stun Threshold
+

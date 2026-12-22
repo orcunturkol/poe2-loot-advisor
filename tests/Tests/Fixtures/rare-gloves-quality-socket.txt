@@ -1,0 +1,30 @@
+Item Class: Gloves
+Rarity: Rare
+Fate Mitts
+War Wraps
+--------
+Quality: +20% (augmented)
+Evasion Rating: 205 (augmented)
+Energy Shield: 63 (augmented)
+--------
+Requires: Level 65, 44 Dex, 44 Int
+--------
+Sockets: S 
+--------
+Item Level: 79
+--------
++18% to Lightning Resistance (rune)
+--------
+{ Prefix Modifier "Unreal" (Tier: 2) — Evasion, Energy Shield }
+82(80-91)% increased Evasion and Energy Shield
+{ Prefix Modifier "Robust" (Tier: 4) — Life }
++85(80-99) to maximum Life
+{ Prefix Modifier "Cremating" (Tier: 1) — Damage, Elemental, Fire, Attack }
+Adds 25(25-29) to 39(37-45) Fire damage to Attacks
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) — Elemental, Cold, Resistance }
++33(31-35)% to Cold Resistance
+{ Suffix Modifier "of the Lightning" (Tier: 2) — Elemental, Lightning, Resistance }
++38(36-40)% to Lightning Resistance
+{ Suffix Modifier "of Osmosis" (Tier: 7) — Mana }
+Gain 4(4-5) Mana per enemy killed
+

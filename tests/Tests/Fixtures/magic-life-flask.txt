@@ -1,0 +1,20 @@
+Item Class: Life Flasks
+Rarity: Magic
+Impairing Ultimate Life Flask of the Sylvan
+--------
+Recovers 1518 (augmented) Life over 3 Seconds
+Consumes 10 of 75 Charges on use
+Currently has 75 Charges
+--------
+Requires: Level 60
+--------
+Item Level: 65
+--------
+{ Prefix Modifier "Impairing" (Tier: 5) — Life, Mana }
+65(61-68)% increased Life Recovered
+Removes 15% of Life Recovered from Mana when used
+{ Suffix Modifier "of the Sylvan" (Tier: 1) }
+Gains 0.25 Charges per Second
+--------
+Right click to drink. Can only hold charges while in belt. Refill at Wells or by killing monsters.
+

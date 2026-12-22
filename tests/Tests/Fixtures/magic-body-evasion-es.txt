@@ -1,0 +1,18 @@
+Item Class: Body Armours
+Rarity: Magic
+Evanescent Rambler Jacket of the Pupil
+--------
+Evasion Rating: 436 (augmented)
+Energy Shield: 134 (augmented)
+--------
+Requires: Level 70, 67 Dex, 67 Int
+--------
+Item Level: 71
+--------
+{ Implicit Modifier — Chaos, Resistance }
++8(7-13)% to Chaos Resistance
+--------
+{ Prefix Modifier "Evanescent" (Tier: 4) — Evasion, Energy Shield }
+76(68-79)% increased Evasion and Energy Shield
+{ Suffix Modifier "of the Pupil" (Tier: 8) — Attribute }
++5(5-8) to Intelligence

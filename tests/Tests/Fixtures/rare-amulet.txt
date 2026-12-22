@@ -1,0 +1,25 @@
+Item Class: Amulets
+Rarity: Rare
+Soul Medallion
+Solar Amulet
+--------
+Requires: Level 43
+--------
+Item Level: 56
+--------
+{ Implicit Modifier }
++15(10-15) to Spirit
+--------
+{ Prefix Modifier "Collector's" (Tier: 2) }
+13(12-15)% increased Rarity of Items found
+{ Prefix Modifier "Dauntless" (Tier: 3) — Energy Shield }
+34(33-38)% increased maximum Energy Shield
+{ Prefix Modifier "Robust" (Tier: 4) — Life }
++82(80-99) to maximum Life
+{ Suffix Modifier "of the Troll" (Tier: 5) — Life }
+10.9(9.1-13) Life Regeneration per second
+{ Suffix Modifier "of Mending" (Tier: 5) — Life }
+10(10-12)% of Damage taken Recouped as Life
+{ Suffix Modifier "of Banishment" (Tier: 5) — Chaos, Resistance }
++9(8-11)% to Chaos Resistance
+

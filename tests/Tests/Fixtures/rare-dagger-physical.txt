@@ -1,0 +1,37 @@
+Item Class: Daggers
+Rarity: Rare
+Doom Scratch
+Charged Dirk
+--------
+Quality: +20% (augmented)
+Physical Damage: 34-125 (augmented)
+Lightning Damage: 3-21 (lightning)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.70
+--------
+Requires: Level 58, 46 (augmented) Dex, 32 (augmented) Int
+--------
+Sockets: S 
+--------
+Item Level: 65
+--------
+18% increased Physical Damage (rune)
+--------
+{ Implicit Modifier }
+Impales inflicted with this Weapon are Electrified
+--------
+{ Prefix Modifier "Honed" (Tier: 6) — Damage, Physical, Attack }
+Adds 10(8-12) to 20(14-21) Physical Damage
+{ Prefix Modifier "Reaver's" (Tier: 6) — Damage, Physical, Attack }
+33(25-34)% increased Physical Damage
++47(47-72) to Accuracy Rating
+{ Prefix Modifier "Reliable" (Tier: 8) — Attack }
++43(33-60) to Accuracy Rating
+{ Suffix Modifier "of Shining" (Tier: 3) — Attack }
++12(10-20) to Accuracy Rating
+5% increased Light Radius
+{ Suffix Modifier "of the Leopard" (Tier: 3) — Attribute }
++26(25-27) to Dexterity
+{ Suffix Modifier "of the Skilled" (Tier: 2) }
+30% reduced Attribute Requirements
+

@@ -1,0 +1,26 @@
+Item Class: Rings
+Rarity: Rare
+Foe Whorl
+Unset Ring
+--------
+Requires: Level 52
+--------
+Item Level: 82
+--------
+{ Implicit Modifier }
+Grants 1 additional Skill Slot
+--------
+{ Prefix Modifier "Smouldering" (Tier: 8) — Damage, Elemental, Fire, Attack }
+Adds 3(3-5) to 8(6-9) Fire damage to Attacks
+{ Prefix Modifier "Virile" (Tier: 1) — Life }
++124(120-139) to maximum Life
+{ Prefix Modifier "Malignant" (Tier: 2) — Damage, Chaos }
+34(29-34)% increased Chaos Damage
+{ Suffix Modifier "of the Volcano" (Tier: 3) — Elemental, Fire, Resistance }
++33(31-35)% to Fire Resistance
+{ Suffix Modifier "of the Seal" (Tier: 8) — Elemental, Cold, Resistance }
++10(6-10)% to Cold Resistance
+{ Suffix Modifier "of Warmth" (Tier: 3) — Mana }
+11(8-12)% increased Mana Regeneration Rate
+5% increased Light Radius
+

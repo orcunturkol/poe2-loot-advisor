@@ -1,0 +1,25 @@
+Item Class: Rings
+Rarity: Rare
+Mind Knot
+Emerald Ring
+--------
+Requires: Level 52
+--------
+Item Level: 69
+--------
+{ Implicit Modifier — Attack }
++143(120-160) to Accuracy Rating
+--------
+{ Prefix Modifier "Phased" (Tier: 4) — Evasion }
++108(108-141) to Evasion Rating
+{ Prefix Modifier "Sizzling" (Tier: 5) — Damage, Elemental, Fire }
+14(13-17)% increased Fire Damage
+{ Prefix Modifier "Sanguine" (Tier: 6) — Life }
++30(30-39) to maximum Life
+{ Suffix Modifier "of Variegation" (Tier: 2) — Elemental, Fire, Cold, Lightning, Resistance }
++13(12-14)% to all Elemental Resistances
+{ Suffix Modifier "of the Leviathan" (Tier: 2) — Attribute }
++28(28-30) to Strength
+{ Suffix Modifier "of the Tempest" (Tier: 4) — Elemental, Lightning, Resistance }
++26(26-30)% to Lightning Resistance
+

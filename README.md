@@ -1,0 +1,209 @@
+# PoE2 Loot Advisor
+
+A small Windows overlay for Path of Exile 2. Put the cursor on an item in the game and push Ctrl+C. A card opens next to the cursor and tells you what to do with the item.
+
+> This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
+## Decisions
+
+| Card | Meaning |
+|---|---|
+| 🟢 MARKET | Good rare item. The card shows the cheapest similar listings. |
+| 🔵 SALVAGE | The item has sockets or quality. The card shows the material you get. |
+| 🟡 DISENCHANT | Rare item, and you want Regal Shards (`preferRegalShards: true`). |
+| ⚪ VENDOR | Sell to a vendor for gold. |
+| 🟠 CURRENCY | Currency, runes, essences, omens and other exchange items. The card shows the exchange price and the best trade offer. |
+| ❔ CHECK MANUALLY | Unique, unidentified, not equipment, or the text could not be read. |
+
+The rules are checked in this order. The first rule that matches decides.
+
+```
+0. Currency (Rarity: Currency)                               ─► CURRENCY
+1. Text not readable, unidentified, unique, not equipment,
+   or a magic/rare item whose mods could not be read           ─► CHECK MANUALLY
+2. Rare, and (a "market alone" signal  or  good stats ≥ minGoodStats) ─► MARKET
+3. Sockets, or quality on a class in qualityMaterials          ─► SALVAGE
+4. Rare, and preferRegalShards is true                         ─► DISENCHANT
+5. Anything else                                               ─► VENDOR
+```
+
+"Market alone" signals for rule 2 (one is enough):
+
+- Physical DPS at or above `minWeaponPhysicalDps`.
+- Total DPS (physical + elemental) at or above `minWeaponDps` for the weapon class.
+- Armour, evasion or energy shield at or above `defenceAlone` for the item class (for example, a helmet with 500 ES).
+- Boots with movement speed at or above `minBootsMovementSpeed` and total resistance at or above `bootsComboMinTotalResistance`.
+
+Good stats for rule 2. One mod gives one good stat at most.
+
+- Life at or above `minLife` for the item class.
+- Each element (fire, cold, lightning) at or above `minResistance`. The values of all mods for the same element are added together. "+X% to all Elemental Resistances" adds X to each element.
+- Total resistance at or above `minTotalResistance`. This counts only when no element reaches `minResistance`.
+- Spirit at or above `minSpirit`.
+- Armour, evasion or energy shield at or above `defence` for the item class. This counts once, even if more than one defence is high.
+- Movement speed on boots at or above `minBootsMovementSpeed`.
+- Each explicit mod with tier `maxGoodTier` or better (Tier 1 is the best) and a tag from `tierTags`. Lines under one mod header count as one mod. A mod with a life, resistance, movement speed or spirit line is not counted again.
+
+**Craft hint.** A normal, magic or rare item that is not MARKET gets a "🔨 Try crafting" line when it has `craft.minGoodStats` good stats. Corrupted items and rare items with 6 mods (no open affix) do not get the hint.
+
+**Price.** The MARKET card asks the PoE2 trade site for the cheapest similar listings and shows them on the card (see [Price check](#price-check)).
+
+Mods from socketed runes do not count when `countRuneMods` is `false` (the shipped value is `true`).
+
+Physical DPS = (min + max) / 2 × attacks per second. Total DPS adds the average elemental damage before the multiplication.
+
+## What the app does and does not do
+
+The app follows the [GGG third-party policy](https://www.pathofexile.com/developer/docs#policy) for overlays.
+
+- It does not send keys, clicks or mouse movement to the game. You push Ctrl+C yourself.
+- It does not read game memory, game files or network traffic. It does not open a handle to the game process.
+- It does not write to the clipboard.
+- It sends requests to the trade site only for MARKET and CURRENCY cards, and only when `price.enabled` or `currency.tradePrices` is `true`. It reads poe.ninja for exchange prices when `currency.exchangePrices` is `true`.
+- It reads the clipboard once for each clipboard change, and only when the window in front is the game. The game window has the title `Path of Exile 2` and the class `POEWindowClass`.
+- Text that is not a PoE2 item is ignored and not logged.
+- The card does not take focus. Mouse clicks go through it to the game.
+
+## Price check
+
+When the card is MARKET and `price.enabled` is `true`, the app sends two requests to `www.pathofexile.com`:
+
+1. A search (`/api/trade2/search`) for the same base type with the stats that made the item good. Each value is `price.minRollPercent` of your value. Rune mods are not used.
+2. A fetch (`/api/trade2/fetch`) for the cheapest `price.listings` results.
+
+The card shows the price range for each currency and the number of listings, for example `Cheapest 10: 3-10 exalted (1758 listed)`. These are the lowest asking prices, not a sale value.
+
+- **Caution:** The trade2 endpoints are not part of GGG's documented API. The GGG policy says that endpoints outside the documentation are against the Terms of Use (section 7i). Many tools use them, but you accept this risk when you turn the price check on. Set `price.enabled` to `false` to turn it off.
+- The app obeys the `X-Rate-Limit-*` headers. It never queues a request. If a request could reach a limit, the card shows "rate limit reached, wait a moment".
+- The same search within 5 minutes uses a cached result.
+- The stat list (`/api/trade2/data/stats`) is cached for 24 hours in `%LOCALAPPDATA%\PoE2LootAdvisor\trade-stats.json`.
+- The User-Agent is `PoE2LootAdvisor/0.1`. The GGG policy asks for an OAuth client id in the User-Agent, but GGG does not accept new applications now.
+- The search and fetch steps follow [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) (MIT license, © its authors). No code was copied. The approach was ported to C#.
+
+## Currency prices
+
+A CURRENCY card has two price lines:
+
+```
+CURRENCY
+Exchange: 0.14 ex each (7.1 per ex)                        ← poe.ninja, at once
+Your stack of 5: 0.71 ex
+Trade: cheapest seller asks 1 ex each (1 in stock)         ← trade site, a moment later
+```
+
+- **Exchange** comes from [poe.ninja](https://poe.ninja/poe2/economy), which builds its prices from the in-game Currency Exchange. The app loads all `currency.ninjaTypes` categories at start and again after 10 minutes.
+- **Trade** is the best bulk offer on the trade site (`/api/trade2/exchange`), paid in Exalted Orbs. For Exalted Orbs the offer is paid in Divine Orbs and shown as "N ex per div".
+- Only the best offer is shown, because the next offers often have joke prices (for example 1 div for 1 ex).
+- The bulk exchange has its own rate limit (5 requests in 15 seconds, 10 in 90 seconds). The same currency within 5 minutes uses a cached result.
+- The trade ids of currencies (`/api/trade2/data/static`) are cached for 24 hours in `%LOCALAPPDATA%\PoE2LootAdvisor\trade-static.json`.
+
+### Other exchange items
+
+Uncut gems, waystones, fragments, runes, essences, soul cores and other items get the same CURRENCY card when poe.ninja or the trade bulk exchange knows their name. Uncut gems and waystones are listed with their level or tier, for example "Uncut Skill Gem (Level 12)" and "Waystone (Tier 15)". The app adds the `Level` or `Waystone Tier` property of the item to the name.
+
+### Unique prices
+
+An identified unique gets a CHECK MANUALLY card with a price line. The search uses the unique name and base type with no stat filters, so the price is the floor price of the unique. The rolls of your item can make it worth more. poe.ninja has no unique prices for PoE2, so only the trade site is used.
+
+## Card font
+
+The card uses the Path of Exile font "Fontin SmallCaps" and "Fontin" when they are installed in Windows. Otherwise it uses Segoe UI. The app does not read font files from the game folder. To get the game look, install the free Fontin fonts from exljbris (https://www.exljbris.com/fontin.html) for all users, then restart the app.
+
+## Requirements
+
+- Windows 11
+- The game in windowed fullscreen mode, with the English language
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build the app, or the .NET 10 Desktop Runtime to run a published build
+
+## Build and install
+
+Run these commands in the repository folder:
+
+```powershell
+dotnet test
+dotnet publish src/App -c Release -o C:\Tools\PoE2LootAdvisor
+```
+
+Put the published folder in a location you can write to, for example `C:\Tools`. Do not use `Program Files`. The app reads `rules.json` from its own folder, and you will edit this file.
+
+## Run
+
+1. Start `PoE2LootAdvisor.exe`. An icon appears in the system tray.
+2. Start the game.
+3. Put the cursor on an item and push Ctrl+C.
+
+The card hides after `overlaySeconds`. A new item replaces the old card.
+
+Tray menu (right-click the icon):
+
+| Item | Action |
+|---|---|
+| Pause / Resume | Stops or starts the cards. |
+| Open rules.json | Opens `rules.json` in your editor. |
+| Exit | Closes the app. |
+
+Command-line options:
+
+| Option | Action |
+|---|---|
+| `--demo` | Shows one card for each decision, to test the overlay. |
+| `--measure` | Writes timing to `%TEMP%\PoE2LootAdvisor-timing.log`. The log contains only times, never item text. |
+
+## rules.json
+
+The app loads `rules.json` again when you save it. If the file has an error, a tray message tells you, and the app keeps the last good rules. The file can contain `//` comments.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `overlaySeconds` | number > 0 | Seconds before the card hides. |
+| `preferRegalShards` | true / false | `true`: rare items that match no other rule get DISENCHANT. `false`: they get VENDOR. |
+| `market.minGoodStats` | number | Good stats a rare item needs for MARKET. |
+| `market.minLife` | object | Item class → minimum life for a good stat. It must have a `"default"` entry. |
+| `market.minResistance` | number | Minimum value of one element for a good stat. |
+| `market.minTotalResistance` | number | Minimum total resistance for a good stat, when no element reaches `minResistance`. |
+| `market.minSpirit` | number | Minimum spirit for a good stat. |
+| `market.minBootsMovementSpeed` | number | Minimum movement speed on boots for a good stat. |
+| `market.bootsComboMinTotalResistance` | number | Boots with enough movement speed and this total resistance get MARKET. |
+| `market.maxGoodTier` | number | A mod with this tier or better counts as a good stat. Tier 1 is the best. |
+| `market.tierTags` | list | Mod tags for the tier rule, for example `"Damage"`, `"Critical"`, `"Speed"`. |
+| `market.countRuneMods` | true / false | `false`: mods from socketed runes do not count for the market. |
+| `market.minWeaponPhysicalDps` | number | A rare weapon at or above this physical DPS gets MARKET. |
+| `market.minWeaponDps` | object | Item class → total DPS for MARKET. It must have a `"default"` entry. |
+| `market.defence` | object | One entry for each item class, for example `"Body Armours"`. Each entry has `armour`, `evasion` and `energyShield`. One value at or above its threshold is one good stat. Use `null` to turn a defence off. |
+| `market.defenceAlone` | object | Same format as `defence`. One value at or above its threshold gives MARKET. |
+| `craft.enabled` | true / false | Shows the "Try crafting" line. |
+| `craft.minGoodStats` | number | Good stats a normal, magic or rare item needs for the craft hint. |
+| `price.enabled` | true / false | Asks the trade site for prices on MARKET cards. |
+| `price.league` | text | Trade league, for example `"Conquerors of Wraeclast"`. |
+| `price.status` | text | `"securable"` (instant buyout) or `"online"`. |
+| `price.minRollPercent` | 1-100 | The search asks for this percent of your item's values. |
+| `price.listings` | 1-10 | How many of the cheapest listings to read. |
+| `currency.exchangePrices` | true / false | Shows the poe.ninja exchange price on CURRENCY cards. |
+| `currency.tradePrices` | true / false | Shows the best bulk offer from the trade site on CURRENCY cards. |
+| `currency.ninjaTypes` | list | poe.ninja categories, for example `"Currency"`, `"Runes"`, `"Essences"`. |
+| `currency.tradeStatus` | text | Bulk offer status: `"online"` or `"any"`. |
+| `salvage.socketMaterial` | text | The material that the card shows for sockets. |
+| `salvage.qualityMaterials` | object | Item class → material for quality, for example `"Wands": "Arcanist's Etcher"`. Quality on a class that is not in this list does not cause SALVAGE. |
+
+Item class names must be the same as the `Item Class:` line of the copied item text. Letter case is not important.
+
+## Known limits
+
+- The parser reads the item text format of the samples in `tests/Tests/Fixtures`. Unique, unidentified, corrupted items, uncut gems and waystones have no sample yet.
+- "+N to Level of all … Skills" is not used yet, because no sample has this line.
+- Chaos damage on weapons is not part of total DPS, because no sample has it.
+- The stat matching uses the English mod text, for example `+94 to maximum Life`.
+- The starting thresholds in `rules.json` are estimates. Adjust them to your game.
+- The price is the lowest asking price of similar items. Rare items with many filters can have few listings.
+- Unique prices ignore the rolls of the item.
+- The uncut gem and waystone names come from poe.ninja and the trade site. No clipboard sample of these items exists yet.
+
+## Project layout
+
+```
+src/Core     Parser, rule engine, rules.json loader (no UI)
+src/App      WPF overlay, tray icon, clipboard listener, rules.json
+tests/Tests  xUnit tests and item text fixtures
+```
+
+To add a test item, save its Ctrl+C text in `tests/Tests/Fixtures/<name>.txt` and add a test in `ItemParserTests.cs`.

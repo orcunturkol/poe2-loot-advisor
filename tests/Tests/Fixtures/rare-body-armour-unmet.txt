@@ -1,0 +1,20 @@
+Item Class: Body Armours
+Rarity: Rare
+Eagle Wrap
+Soldier Cuirass
+--------
+Armour: 760 (augmented)
+--------
+Requires: Level 65, 121 (unmet) Str
+--------
+Item Level: 70
+--------
+{ Prefix Modifier "Shelled" (Tier: 2) — Armour }
++63(58-75) to Armour
+36(33-38)% increased Armour
+{ Prefix Modifier "Thorny" (Tier: 7) — Damage, Physical }
+1(1-2) to 4(3-4) Physical Thorns damage
+{ Suffix Modifier "of Platinum Skin" (Tier: 4) }
++159(125-163) to Stun Threshold
+{ Suffix Modifier "of Padding" (Tier: 3) — Armour, Elemental }
++34(32-37)% of Armour also applies to Elemental Damage

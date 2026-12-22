@@ -1,0 +1,29 @@
+Item Class: Boots
+Rarity: Rare
+Foe Slippers
+Bladed Shoes
+--------
+Evasion Rating: 115
+Energy Shield: 35
+--------
+Requires: Level 61, 45 Dex, 45 Int
+--------
+Sockets: S 
+--------
+Item Level: 65
+--------
++18% to Lightning Resistance (rune)
+--------
+{ Prefix Modifier "Aqua" (Tier: 4) — Mana }
++71(65-79) to maximum Mana
+{ Prefix Modifier "Cheetah's" (Tier: 2) — Speed }
+30% increased Movement Speed
+{ Prefix Modifier "Stalwart" (Tier: 6) — Life }
++44(40-59) to maximum Life
+{ Suffix Modifier "of the Yeti" (Tier: 5) — Elemental, Cold, Resistance }
++23(21-25)% to Cold Resistance
+{ Suffix Modifier "of the Hydra" (Tier: 4) — Life }
+7.4(6.1-9) Life Regeneration per second
+{ Suffix Modifier "of the Augur" (Tier: 5) — Attribute }
++19(17-20) to Intelligence
+

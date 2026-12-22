@@ -1,0 +1,30 @@
+Item Class: Body Armours
+Rarity: Rare
+Doom Curtain
+Heroic Armour
+--------
+Armour: 351 (augmented)
+Evasion Rating: 319 (augmented)
+--------
+Requires: Level 61, 62 Str, 62 Dex
+--------
+Item Level: 69
+--------
+{ Implicit Modifier }
+Banner Skills have 12(12-20)% increased Aura Magnitudes
+--------
+{ Prefix Modifier "Fighter's" (Tier: 5) — Armour, Evasion }
++12(6-16) to Armour
++6(4-14) to Evasion Rating
+17(14-20)% increased Armour and Evasion
+{ Prefix Modifier "Duchess'" (Tier: 3) }
++52(51-53) to Spirit
+{ Prefix Modifier "Pliant" (Tier: 7) — Armour, Evasion }
++31(17-46) to Armour
++33(11-41) to Evasion Rating
+{ Suffix Modifier "of Stone Skin" (Tier: 8) }
++49(30-49) to Stun Threshold
+{ Suffix Modifier "of the Cloud" (Tier: 8) — Elemental, Lightning, Resistance }
++8(6-10)% to Lightning Resistance
+{ Suffix Modifier "of Deflecting" (Tier: 6) — Evasion }
+Gain Deflection Rating equal to 10(8-11)% of Evasion Rating

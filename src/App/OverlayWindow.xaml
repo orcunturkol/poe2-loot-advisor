@@ -1,0 +1,23 @@
+﻿<Window x:Class="LootAdvisor.App.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        IsHitTestVisible="False" ResizeMode="NoResize" SizeToContent="WidthAndHeight"
+        FontFamily="Fontin, Fontin SmallCaps, Segoe UI">
+    <Border x:Name="Card" CornerRadius="0" BorderThickness="1" Padding="10,8"
+            Background="#F00C0907" MinWidth="160" MaxWidth="320">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="Dot" Width="12" Height="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="VerdictText" FontSize="17" FontFamily="Fontin SmallCaps, Fontin, Segoe UI"/>
+            </StackPanel>
+            <ItemsControl x:Name="ReasonList" Margin="20,4,0,0" FontSize="14" Foreground="#8888FF"/>
+            <TextBlock x:Name="CraftText" Margin="20,6,0,0" FontSize="12" Foreground="#F2C33A" TextWrapping="Wrap"/>
+            <TextBlock x:Name="PriceText" Margin="20,6,0,0" FontSize="13"
+                       Foreground="#C8C8C8" TextWrapping="Wrap"/>
+            <TextBlock x:Name="NoteText" Margin="20,6,0,0" FontSize="12" FontStyle="Italic"
+                       Foreground="#7F7F7F" TextWrapping="Wrap"/>
+        </StackPanel>
+    </Border>
+</Window>
