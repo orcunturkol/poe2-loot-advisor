@@ -1,4 +1,4 @@
-namespace LootAdvisor.Core;
+﻿namespace LootAdvisor.Core;
 
 public enum Rarity { Normal, Magic, Rare, Unique, Currency, Other }
 
@@ -7,6 +7,7 @@ public enum ModKind { Explicit, Implicit, Rune, Enchant }
 /// <summary>
 /// One mod line. Lines under the same "{ ... Modifier ... }" header share Group, Tier, Affix and Tags.
 /// Tier 1 is the best tier. Rune and implicit lines can have no tier.
+/// Roll is the place of the value in the tier range, 0-100 ("+47(47-72)" gives 0). Null when the line has no range.
 /// </summary>
 public sealed record Mod(
     string Text,
@@ -14,7 +15,8 @@ public sealed record Mod(
     int? Tier = null,
     string? Affix = null,
     string Tags = "",
-    int Group = 0)
+    int Group = 0,
+    int? Roll = null)
 {
     public bool HasTag(string tag) =>
         Tags.Split(',', StringSplitOptions.TrimEntries).Contains(tag, StringComparer.OrdinalIgnoreCase);

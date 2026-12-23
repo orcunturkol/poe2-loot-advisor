@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace LootAdvisor.Core;
@@ -15,6 +15,9 @@ public static class ItemParser
 
     // "+8(7-13)%" -> "+8%", "27.8(23.1-29)" -> "27.8"
     private static readonly Regex RollRange = new(@"\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)");
+
+    // The value and its range: "47(47-72)", "-10(-15--5)", "30(30-20)"
+    private static readonly Regex RolledValue = new(@"(-?\d+(?:\.\d+)?)\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)");
 
     // "(augmented)", "(unmet)", "(fire)" after a value
     private static readonly Regex ValueTag = new(@"\s*\([a-z ]+\)");
@@ -135,7 +138,7 @@ public static class ItemParser
 
             if (header is not null)
             {
-                item.Mods.Add(header with { Text = RollRange.Replace(line, "") });
+                item.Mods.Add(header with { Text = RollRange.Replace(line, ""), Roll = Roll(line) });
                 continue;
             }
 
@@ -176,9 +179,10 @@ public static class ItemParser
                 break;
             case "Stack Size": item.StackSize = Int(value.Split('/')[0].Replace(",", "").Replace(".", "")); break;
             case "Sockets": item.Sockets = value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length; break;
-            case "Armour": item.Armour = Int(value); break;
-            case "Evasion Rating": item.Evasion = Int(value); break;
-            case "Energy Shield": item.EnergyShield = Int(value); break;
+            // A rune lists its effect per slot: "Armour: 18% increased Armour, ...". That is not a defence value.
+            case "Armour" when IsNumber(value): item.Armour = Int(value); break;
+            case "Evasion Rating" when IsNumber(value): item.Evasion = Int(value); break;
+            case "Energy Shield" when IsNumber(value): item.EnergyShield = Int(value); break;
             case "Attacks per Second": item.AttacksPerSecond = double.Parse(value, NumberStyles.Float, Inv); break;
             case "Physical Damage":
                 var m = DamageRangeRx.Match(value);
@@ -198,6 +202,8 @@ public static class ItemParser
         }
     }
 
+    private static bool IsNumber(string value) => value.Length > 0 && value.All(char.IsAsciiDigit);
+
     private static Requirements ReadRequirements(string line)
     {
         // "Requires: Level 65, 121 (unmet) Str"
@@ -215,6 +221,24 @@ public static class ItemParser
             }
         }
         return new Requirements(level, str, dex, intel);
+    }
+
+    /// <summary>
+    /// The place of the values in their ranges, 0 (lowest) to 100 (highest). A line with two values,
+    /// for example "Adds 10(8-12) to 20(14-21)", gives the average. A higher number is always the higher roll.
+    /// </summary>
+    public static int? Roll(string line)
+    {
+        var parts = new List<double>();
+        foreach (Match m in RolledValue.Matches(line))
+        {
+            var v = double.Parse(m.Groups[1].Value, Inv);
+            var a = double.Parse(m.Groups[2].Value, Inv);
+            var b = double.Parse(m.Groups[3].Value, Inv);
+            var (lo, hi) = (Math.Min(a, b), Math.Max(a, b));
+            parts.Add(hi == lo ? 1 : Math.Clamp((v - lo) / (hi - lo), 0, 1));
+        }
+        return parts.Count == 0 ? null : (int)Math.Round(parts.Average() * 100);
     }
 
     private static Mod ReadHeader(string line, int group)

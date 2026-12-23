@@ -266,7 +266,7 @@ public class RuleEngineTests
             Tiered("+162 to maximum Life", 1, "Fecund", "Life, Speed", 1),
             Tiered("26% increased Evasion and Energy Shield", 1, "Troubadour's", "Life, Damage", 2),
             Tiered("+90 to maximum Life", 1, "Troubadour's", "Life, Damage", 2));
-        Assert.Equal(["+252 life"], RuleEngine.GoodStats(item, TestRules().Market));
+        Assert.Equal(["+252 life (T1)"], RuleEngine.GoodStats(item, TestRules().Market));
     }
 
     [Fact]

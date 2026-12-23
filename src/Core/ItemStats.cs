@@ -1,9 +1,11 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace LootAdvisor.Core;
 
 public enum Element { Fire, Cold, Lightning }
+
+public enum CoreStat { Life, Fire, Cold, Lightning, MovementSpeed, Spirit }
 
 /// <summary>Totals of the mod stats that the rules use. Values from all mods are added.</summary>
 public sealed record ItemStats(int Life, IReadOnlyDictionary<Element, int> Resistances, int MovementSpeed, int Spirit)
@@ -25,6 +27,23 @@ public sealed record ItemStats(int Life, IReadOnlyDictionary<Element, int> Resis
 
     /// <summary>True for lines that the rules already count by value (life, resistance, movement speed, spirit).</summary>
     public static bool IsCoreStat(string text) => CoreStats.Any(rx => rx.IsMatch(text.Trim()));
+
+    /// <summary>True when the line adds to the stat. "+10% to all Elemental Resistances" adds to each element.</summary>
+    public static bool Adds(string text, CoreStat stat)
+    {
+        text = text.Trim();
+        Match m;
+        return stat switch
+        {
+            CoreStat.Life => LifeRx.IsMatch(text),
+            CoreStat.MovementSpeed => MoveRx.IsMatch(text),
+            CoreStat.Spirit => SpiritRx.IsMatch(text),
+            _ => AllResRx.IsMatch(text)
+                 || ((m = OneResRx.Match(text)).Success && Parse(m, 2).ToString() == stat.ToString())
+                 || ((m = TwoResRx.Match(text)).Success
+                     && (Parse(m, 2).ToString() == stat.ToString() || Parse(m, 3).ToString() == stat.ToString())),
+        };
+    }
 
     public static ItemStats From(IEnumerable<Mod> mods)
     {

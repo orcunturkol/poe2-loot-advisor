@@ -37,6 +37,26 @@ public class ExchangeItemTests
     }
 
     [Fact]
+    public void Rune_effect_lines_are_not_defence_values()
+    {
+        var item = Fixture("currency-greater-iron-rune");
+        Assert.False(item.ParseFailed);
+        Assert.Null(item.Armour);
+        Assert.Equal("Greater Iron Rune", item.BaseType);
+        Assert.Equal(1, item.StackSize);
+        Assert.Equal(Verdict.Currency, RuleEngine.Decide(item, ShippedRules()).Verdict);
+    }
+
+    [Theory]
+    [InlineData("+85(80-99) to maximum Life", 26)]
+    [InlineData("+47(47-72) to Accuracy Rating", 0)]
+    [InlineData("30(30-20)% less effect of Curses on Monsters", 100)]
+    [InlineData("Adds 10(8-12) to 20(14-21) Physical Damage", 68)]
+    [InlineData("-10(-15--5)% to Chaos Resistance", 50)]
+    [InlineData("+94 to maximum Life", null)]
+    public void Roll_is_the_place_in_the_range(string line, int? roll) => Assert.Equal(roll, ItemParser.Roll(line));
+
+    [Fact]
     public void Parser_keeps_property_lines_without_value_tags()
     {
         var item = Parse("""

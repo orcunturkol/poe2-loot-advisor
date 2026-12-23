@@ -44,6 +44,8 @@ Good stats for rule 2. One mod gives one good stat at most.
 - Movement speed on boots at or above `minBootsMovementSpeed`.
 - Each explicit mod with tier `maxGoodTier` or better (Tier 1 is the best) and a tag from `tierTags`. Lines under one mod header count as one mod. A mod with a life, resistance, movement speed or spirit line is not counted again.
 
+**Tier and roll.** A good stat shows the tier and the roll of its best mod, for example "+85 life (T4, 26%)". The roll is the place of the value in the tier range from the item text: `+85(80-99)` is 26%. 0% is the lowest value of the tier, 100% the highest. A line with two values, for example "Adds 10(8-12) to 20(14-21)", shows the average. The roll is information only. It does not change the decision, because a higher tier is worth more than a high roll in a lower tier.
+
 **Craft hint.** A normal, magic or rare item that is not MARKET gets a "🔨 Try crafting" line when it has `craft.minGoodStats` good stats. Corrupted items and rare items with 6 mods (no open affix) do not get the hint.
 
 **Price.** The MARKET card asks the PoE2 trade site for the cheapest similar listings and shows them on the card (see [Price check](#price-check)).

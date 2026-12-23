@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace LootAdvisor.Core;
 
@@ -112,24 +112,29 @@ public static class RuleEngine
         var stats = ItemStats.From(mods);
         var list = new List<string>();
 
-        if (stats.Life >= Rules.ForClass(m.MinLife, item.ItemClass)) list.Add($"+{stats.Life} life");
+        if (stats.Life >= Rules.ForClass(m.MinLife, item.ItemClass)) list.Add($"+{stats.Life} life{RollNote(mods, CoreStat.Life)}");
 
         // Each element counts as a separate good stat. The total counts only when no element does.
         var elements = stats.Resistances.Where(r => r.Value >= m.MinResistance).OrderByDescending(r => r.Value).ToList();
-        foreach (var (element, value) in elements) list.Add($"{value}% {ElementName(element)} res");
+        foreach (var (element, value) in elements)
+            list.Add($"{value}% {ElementName(element)} res{RollNote(mods, Enum.Parse<CoreStat>(element.ToString()))}");
         if (elements.Count == 0 && stats.TotalResistance >= m.MinTotalResistance)
             list.Add($"{stats.TotalResistance}% total res");
 
-        if (stats.Spirit >= m.MinSpirit) list.Add($"+{stats.Spirit} spirit");
+        if (stats.Spirit >= m.MinSpirit) list.Add($"+{stats.Spirit} spirit{RollNote(mods, CoreStat.Spirit)}");
 
         if (m.Defence.TryGetValue(item.ItemClass, out var t) && DefenceReason(item, t) is { } d)
             list.Add(d);
 
         if (IsBoots(item) && stats.MovementSpeed >= m.MinBootsMovementSpeed)
-            list.Add($"{stats.MovementSpeed}% move speed");
+            list.Add($"{stats.MovementSpeed}% move speed{RollNote(mods, CoreStat.MovementSpeed)}");
 
         foreach (var g in TierGroups(item, m))
-            list.Add($"T{g[0].Tier} {g[0].Affix}".TrimEnd());
+        {
+            var rolls = g.Where(x => x.Roll is not null).Select(x => x.Roll!.Value).ToList();
+            var roll = rolls.Count == 0 ? "" : $" {(int)Math.Round(rolls.Average())}%";
+            list.Add($"T{g[0].Tier} {g[0].Affix}".TrimEnd() + roll);
+        }
 
         return list;
     }
@@ -149,6 +154,24 @@ public static class RuleEngine
             .OrderBy(g => g.First().Tier)
             .Select(g => g.ToList())
             .ToList();
+    }
+
+    /// <summary>
+    /// " (T2, 92%)" for the best-tier mod that adds to the stat. Only the tier or only the roll when the other is unknown.
+    /// Empty when no mod line with a tier or a range adds to the stat.
+    /// </summary>
+    private static string RollNote(List<Mod> mods, CoreStat stat)
+    {
+        var best = mods
+            .Where(x => (x.Tier is not null || x.Roll is not null) && ItemStats.Adds(x.Text, stat))
+            .OrderBy(x => x.Tier ?? int.MaxValue)
+            .ThenByDescending(x => x.Roll ?? -1)
+            .FirstOrDefault();
+        if (best is null) return "";
+        var parts = new List<string>();
+        if (best.Tier is { } t) parts.Add($"T{t}");
+        if (best.Roll is { } r) parts.Add($"{r}%");
+        return $" ({string.Join(", ", parts)})";
     }
 
     private static string? DefenceReason(Item item, DefenceThreshold t)

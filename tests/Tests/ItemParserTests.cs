@@ -226,7 +226,7 @@ public class ItemParserTests
 
         var d = RuleEngine.Decide(item, rules);
         Assert.Equal(Verdict.Market, d.Verdict);
-        Assert.Equal(["+162 life", "47% fire res", "43% cold res"], d.Reasons);
+        Assert.Equal(["+162 life (T4, 11%)", "47% fire res (T4, 75%)", "43% cold res (T5, 100%)"], d.Reasons);
     }
 
     [Fact]
@@ -264,7 +264,7 @@ public class ItemParserTests
     {
         var d = RuleEngine.Decide(Fixture("rare-gloves-quality-socket"), ShippedRules());
         Assert.Equal(Verdict.Market, d.Verdict);
-        Assert.Equal(["+85 life", "56% lightning res", "33% cold res"], d.Reasons);
+        Assert.Equal(["+85 life (T4, 26%)", "56% lightning res (T2, 50%)", "33% cold res (T3, 50%)"], d.Reasons);
     }
 
     [Theory]
@@ -311,7 +311,7 @@ public class ItemParserTests
     [Theory]
     [InlineData("Item Class: Boots")]                                        // no rarity
     [InlineData("Item Class: Boots\nRarity: Rare")]                          // no name
-    [InlineData("Item Class: Boots\nRarity: Rare\nA\nB\n--------\nArmour: lots")] // bad number
+    [InlineData("Item Class: Boots\nRarity: Rare\nA\nB\n--------\nItem Level: lots")] // bad number
     [InlineData("Item Class: Maces\nRarity: Rare\nA\nB\n--------\nPhysical Damage: 5 to 9")]
     public void Broken_item_is_parse_failed_and_check_yourself(string text)
     {
