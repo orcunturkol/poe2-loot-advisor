@@ -119,16 +119,32 @@ The card uses the Path of Exile font "Fontin SmallCaps" and "Fontin" when they a
 - The game in windowed fullscreen mode, with the English language
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build the app, or the .NET 10 Desktop Runtime to run a published build
 
-## Build and install
+## Install and update
+
+1. Download `poe2-loot-advisor-win-Setup.exe` from the latest [release](https://github.com/orcunturkol/poe2-loot-advisor/releases/latest).
+2. Run it. The app installs to `%LOCALAPPDATA%\poe2-loot-advisor` and adds a desktop and Start menu shortcut. You do not need admin rights.
+
+The setup file is not code-signed, so Windows SmartScreen can show a warning. Select "More info", then "Run anyway".
+
+The installed app checks GitHub for a new release 10 seconds after start and then every 6 hours. It downloads the update in the background and shows a tray message. Select **Restart to update** in the tray menu, or the update installs at the next start. A copy that you build yourself does not update.
+
+Your settings are in `%APPDATA%\PoE2LootAdvisor\rules.json`. The first start copies the shipped `rules.json` there. An update does not change this file, so new settings in a new version do not come to your copy. To get the new defaults, delete the file and restart the app.
+
+## Build from source
 
 Run these commands in the repository folder:
 
 ```powershell
-dotnet test
+dotnet test PoE2LootAdvisor.slnx
 dotnet publish src/App -c Release -o C:\Tools\PoE2LootAdvisor
 ```
 
-Put the published folder in a location you can write to, for example `C:\Tools`. Do not use `Program Files`. The app reads `rules.json` from its own folder, and you will edit this file.
+## Release
+
+1. Set the new version in `<Version>` in `src/App/App.csproj`, and commit.
+2. Push a tag with the same version: `git tag v0.2.0` and `git push origin v0.2.0`.
+
+The `Release` workflow tests the code, packs the app with [Velopack](https://velopack.io) and publishes the GitHub release. The workflow stops if the tag and `<Version>` are different. The `CI` workflow tests every push to `main` and every pull request.
 
 ## Run
 
@@ -143,7 +159,8 @@ Tray menu (right-click the icon):
 | Item | Action |
 |---|---|
 | Pause / Resume | Stops or starts the cards. |
-| Open rules.json | Opens `rules.json` in your editor. |
+| Restart to update | Shows when a new version is downloaded. Restarts the app on the new version. |
+| Open rules.json | Opens `%APPDATA%\\PoE2LootAdvisor\\rules.json` in your editor. |
 | Exit | Closes the app. |
 
 Command-line options:

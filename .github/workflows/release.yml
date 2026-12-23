@@ -1,0 +1,42 @@
+# Push a tag v<version> (the <Version> in src/App/App.csproj) to publish a release.
+# Installed copies find the release on GitHub and update themselves (Velopack).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # The updater compares versions, so the tag and App.csproj must agree.
+      - name: Check the tag
+        shell: bash
+        run: |
+          v=$(grep -oP '(?<=<Version>)[^<]+' src/App/App.csproj)
+          if [ "$GITHUB_REF_NAME" != "v$v" ]; then echo "Tag $GITHUB_REF_NAME is not v$v from App.csproj."; exit 1; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - run: dotnet test PoE2LootAdvisor.slnx -c Release
+      - run: dotnet publish src/App -c Release -r win-x64 --self-contained -o publish
+      # vpk must have the same version as the Velopack package in App.csproj.
+      - run: dotnet tool install -g vpk --version 1.2.161
+      - name: Pack and publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="https://github.com/${GITHUB_REPOSITORY}"
+          # The previous release, for a small delta update. There is none for the first release.
+          vpk download github --repoUrl "$repo" --token "$GH_TOKEN" || true
+          vpk pack --packId poe2-loot-advisor --packVersion "$VERSION" --packDir publish \
+            --mainExe PoE2LootAdvisor.exe --packTitle "PoE2 Loot Advisor" --packAuthors "Orçun Furkan Türkol"
+          vpk upload github --repoUrl "$repo" --token "$GH_TOKEN" --publish \
+            --tag "$GITHUB_REF_NAME" --releaseName "PoE2 Loot Advisor $VERSION"

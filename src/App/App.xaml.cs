@@ -23,14 +23,23 @@ public partial class App : Application
     private TradeClient? _trade;
     private NinjaClient? _ninja;
     private CancellationTokenSource? _priceCts;
+    private readonly Updater _updater = new();
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        var rulesPath = Path.Combine(AppContext.BaseDirectory, "rules.json");
+        // The user's rules live outside the app folder, because an update replaces the app folder.
+        // The first start copies the shipped rules.json there.
+        var rulesPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PoE2LootAdvisor", "rules.json");
         try
         {
+            if (!File.Exists(rulesPath))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(rulesPath)!);
+                File.Copy(Path.Combine(AppContext.BaseDirectory, "rules.json"), rulesPath);
+            }
             _rules = new RulesStore(rulesPath);
         }
         catch (Exception ex)
@@ -66,6 +75,7 @@ public partial class App : Application
         if (e.Args.Contains("--measure"))
             _measureLog = Path.Combine(Path.GetTempPath(), "PoE2LootAdvisor-timing.log");
         if (e.Args.Contains("--demo")) RunDemo();
+        StartUpdateChecks();
     }
 
     private void OnClipboardChanged()
@@ -201,6 +211,27 @@ public partial class App : Application
         return null;
     }
 
+    /// <summary>Like Clawdeck: the first check 10 seconds after start, then every 6 hours.</summary>
+    private void StartUpdateChecks()
+    {
+        if (!_updater.IsInstalled) return; // a dev build does not update
+        _updater.Downloaded += version => Dispatcher.BeginInvoke(() =>
+        {
+            if (_tray is null) return;
+            _tray.ContextMenuStrip!.Items[0].Text = $"Restart to update to {version}";
+            _tray.ContextMenuStrip.Items[0].Visible = true;
+            _tray.ShowBalloonTip(5000, $"{AppName} {version} is ready",
+                "Right-click the tray icon and select \"Restart to update\". Or it updates at the next start.", Forms.ToolTipIcon.Info);
+        });
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        timer.Tick += async (_, _) =>
+        {
+            timer.Interval = TimeSpan.FromHours(6);
+            await _updater.CheckAsync();
+        };
+        timer.Start();
+    }
+
     private Forms.NotifyIcon CreateTray(string rulesPath)
     {
         var tray = new Forms.NotifyIcon
@@ -210,6 +241,9 @@ public partial class App : Application
             Visible = true,
             ContextMenuStrip = new Forms.ContextMenuStrip(),
         };
+
+        var update = new Forms.ToolStripMenuItem("Restart to update") { Visible = false };
+        update.Click += (_, _) => _updater.RestartAndApply();
 
         var pause = new Forms.ToolStripMenuItem("Pause");
         pause.Click += (_, _) =>
@@ -226,7 +260,9 @@ public partial class App : Application
         var exit = new Forms.ToolStripMenuItem("Exit");
         exit.Click += (_, _) => Shutdown();
 
-        tray.ContextMenuStrip.Items.AddRange([pause, open, new Forms.ToolStripSeparator(), exit]);
+        // The update item must stay first: StartUpdateChecks finds it at index 0.
+        var version = new Forms.ToolStripMenuItem($"Version {_updater.CurrentVersion ?? "dev"}") { Enabled = false };
+        tray.ContextMenuStrip.Items.AddRange([update, pause, open, new Forms.ToolStripSeparator(), version, exit]);
         return tray;
     }
 

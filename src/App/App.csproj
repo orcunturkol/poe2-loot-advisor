@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\Core\Core.csproj" />
@@ -15,6 +15,10 @@
     <!-- WPF reads the DPI mode from app.manifest. The WinForms hint does not apply. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <AssemblyName>PoE2LootAdvisor</AssemblyName>
+    <!-- The release workflow checks that the tag v<Version> matches this value. -->
+    <Version>0.1.0</Version>
+    <!-- Program.Main starts Velopack before WPF, so App.xaml must not create its own Main. -->
+    <StartupObject>LootAdvisor.App.Program</StartupObject>
     <RootNamespace>LootAdvisor.App</RootNamespace>
   </PropertyGroup>
 
@@ -25,7 +29,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="rules.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
 </Project>
