@@ -144,6 +144,15 @@ dotnet publish src/App -c Release -o C:\Tools\PoE2LootAdvisor
 1. Set the new version in `<Version>` in `src/App/App.csproj`, and commit.
 2. Push a tag with the same version: `git tag v0.2.0` and `git push origin v0.2.0`.
 
+Versions follow [Semantic Versioning](https://semver.org/). The public contract of this app is:
+
+- `rules.json`: its fields, their meaning, and its location `%APPDATA%\PoE2LootAdvisor\rules.json`
+- the command-line options `--measure` and `--demo`
+- the requirements: Windows 10/11 x64, and the game copy key Ctrl+C
+- the card decisions and the tray menu items
+
+A change that breaks the contract is MAJOR, a new feature is MINOR, a fix is PATCH. While the version is 0.y.z, a breaking change is MINOR. Because an update does not change the user's `rules.json`, a new required field in `rules.json` is a breaking change.
+
 The `Release` workflow tests the code, packs the app with [Velopack](https://velopack.io) and publishes the GitHub release. The workflow stops if the tag and `<Version>` are different. The `CI` workflow tests every push to `main` and every pull request.
 
 ## Run
