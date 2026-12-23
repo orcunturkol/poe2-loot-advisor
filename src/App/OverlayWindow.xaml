@@ -15,7 +15,14 @@
                 <Ellipse x:Name="Dot" Width="12" Height="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
                 <TextBlock x:Name="VerdictText" FontSize="17" FontFamily="Fontin SmallCaps, Fontin, Segoe UI"/>
             </DockPanel>
-            <ItemsControl x:Name="ReasonList" Margin="20,4,0,0" FontSize="14" Foreground="#8888FF"/>
+            <ItemsControl x:Name="ReasonList" Margin="20,4,0,0" FontSize="14" Foreground="#8888FF">
+                <ItemsControl.ItemTemplate>
+                    <!-- Long lines wrap instead of being cut at the card edge. -->
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <TextBlock x:Name="CraftText" Margin="20,6,0,0" FontSize="12" Foreground="#F2C33A" TextWrapping="Wrap"/>
             <TextBlock x:Name="PriceText" Margin="20,6,0,0" FontSize="13"
                        Foreground="#C8C8C8" TextWrapping="Wrap"/>
