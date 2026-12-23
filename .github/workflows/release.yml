@@ -36,7 +36,8 @@ jobs:
           repo="https://github.com/${GITHUB_REPOSITORY}"
           # The previous release, for a small delta update. There is none for the first release.
           vpk download github --repoUrl "$repo" --token "$GH_TOKEN" || true
-          vpk pack --packId poe2-loot-advisor --packVersion "$VERSION" --packDir publish \
-            --mainExe PoE2LootAdvisor.exe --packTitle "PoE2 Loot Advisor" --packAuthors "Orçun Furkan Türkol"
+          vpk pack --runtime win-x64 --packId poe2-loot-advisor --packVersion "$VERSION" --packDir publish \
+            --mainExe PoE2LootAdvisor.exe --packTitle "PoE2 Loot Advisor" --packAuthors "Orçun Furkan Türkol" \
+            --icon assets/logo/app.ico --splashImage assets/logo/splash.png
           vpk upload github --repoUrl "$repo" --token "$GH_TOKEN" --publish \
             --tag "$GITHUB_REF_NAME" --releaseName "PoE2 Loot Advisor $VERSION"

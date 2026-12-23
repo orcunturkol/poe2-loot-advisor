@@ -236,7 +236,7 @@ public partial class App : Application
     {
         var tray = new Forms.NotifyIcon
         {
-            Icon = System.Drawing.SystemIcons.Application,
+            Icon = new System.Drawing.Icon(Path.Combine(AppContext.BaseDirectory, "app.ico"), Forms.SystemInformation.SmallIconSize),
             Text = AppName,
             Visible = true,
             ContextMenuStrip = new Forms.ContextMenuStrip(),

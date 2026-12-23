@@ -12,6 +12,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\logo\app.ico</ApplicationIcon>
     <!-- WPF reads the DPI mode from app.manifest. The WinForms hint does not apply. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <AssemblyName>PoE2LootAdvisor</AssemblyName>
@@ -35,6 +36,7 @@
 
   <ItemGroup>
     <None Update="rules.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\logo\app.ico" Link="app.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

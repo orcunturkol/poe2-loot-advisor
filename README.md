@@ -1,5 +1,7 @@
 # PoE2 Loot Advisor
 
+<img src="assets/logo/splash.png" width="128" alt="PoE2 Loot Advisor logo: a gem under a magnifier">
+
 A small Windows overlay for Path of Exile 2. Put the cursor on an item in the game and push Ctrl+C. A card opens next to the cursor and tells you what to do with the item.
 
 > This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
