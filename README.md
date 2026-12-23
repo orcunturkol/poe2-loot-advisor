@@ -160,7 +160,7 @@ Tray menu (right-click the icon):
 |---|---|
 | Pause / Resume | Stops or starts the cards. |
 | Restart to update | Shows when a new version is downloaded. Restarts the app on the new version. |
-| Open rules.json | Opens `%APPDATA%\\PoE2LootAdvisor\\rules.json` in your editor. |
+| Open rules.json | Opens `%APPDATA%\PoE2LootAdvisor\rules.json` in your editor. |
 | Exit | Closes the app. |
 
 Command-line options:
