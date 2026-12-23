@@ -21,7 +21,7 @@ jobs:
       - name: Check the tag
         shell: bash
         run: |
-          v=$(grep -oP '(?<=<Version>)[^<]+' src/App/App.csproj)
+          v=$(grep -oP '(?<=<Version>)[0-9][^<]*' src/App/App.csproj)
           if [ "$GITHUB_REF_NAME" != "v$v" ]; then echo "Tag $GITHUB_REF_NAME is not v$v from App.csproj."; exit 1; fi
           echo "VERSION=$v" >> "$GITHUB_ENV"
       - run: dotnet test PoE2LootAdvisor.slnx -c Release
