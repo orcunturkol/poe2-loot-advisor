@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text;
 using LootAdvisor.Core;
 using LootAdvisor.Core.Pricing;
@@ -38,6 +38,43 @@ public class CurrencyTests
         new() { ItemClass = "Stackable Currency", Rarity = Rarity.Currency, BaseType = name, StackSize = stack };
 
     private static Rules ShippedRules() => Rules.Load(Path.Combine(AppContext.BaseDirectory, "rules.json"));
+
+    // Exalted: 400 per div now, 20% cheaper than a week ago. Alchemy: double price on day 1, then 0.4 ex.
+    private const string NinjaWeek = """
+        {"core":{"rates":{"exalted":400},"primary":"divine"},
+         "lines":[
+           {"id":"exalted","primaryValue":0.0025,"sparkline":{"totalChange":-20,"data":[-5,-10,-20]}},
+           {"id":"alch","primaryValue":0.001,"sparkline":{"totalChange":0,"data":[100,0,0]}},
+           {"id":"chaos","primaryValue":0.01,"sparkline":{"totalChange":0,"data":[]}}
+         ],
+         "items":[
+           {"id":"divine","name":"Divine Orb"},
+           {"id":"exalted","name":"Exalted Orb"},
+           {"id":"alch","name":"Orb of Alchemy"},
+           {"id":"chaos","name":"Chaos Orb"}
+         ]}
+        """;
+
+    [Fact]
+    public void Week_average_uses_the_exalted_price_of_each_day()
+    {
+        var snapshot = NinjaSnapshot.Parse([NinjaWeek]);
+        // days in ex: 0.002/0.00296875, 0.001/0.0028125, 0.001/0.0025 → average 0.476
+        Assert.Equal(0.476, snapshot.WeekAverageExalted(snapshot.Find("Orb of Alchemy")!)!.Value, 3);
+        Assert.Equal(["Exchange: 0.4 ex each (2.5 per ex)", "7-day avg: 0.48 ex each (2.1 per ex) · now 16% lower"],
+            CurrencyText.Exchange(Currency("Orb of Alchemy"), snapshot));
+    }
+
+    [Fact]
+    public void Week_average_for_exalted_and_divine_and_missing_history()
+    {
+        var snapshot = NinjaSnapshot.Parse([NinjaWeek]);
+        // ex per div by day: 336.8, 355.6, 400 → average 364
+        Assert.Equal(["Exchange: 400 ex per div", "7-day avg: 364 ex per div · now 10% higher"],
+            CurrencyText.Exchange(Currency("Exalted Orb"), snapshot));
+        Assert.Equal("7-day avg: 364 ex each · now 10% higher", CurrencyText.Exchange(Currency("Divine Orb"), snapshot)[1]);
+        Assert.Single(CurrencyText.Exchange(Currency("Chaos Orb"), snapshot)); // empty history: no average line
+    }
 
     [Fact]
     public void Ninja_snapshot_merges_categories_and_knows_divine()

@@ -89,11 +89,13 @@ A CURRENCY card has two price lines:
 ```
 CURRENCY
 Exchange: 0.14 ex each (7.1 per ex)                        ← poe.ninja, at once
+7-day avg: 0.16 ex each (6.3 per ex) · now 13% lower   ← poe.ninja, last 7 days
 Your stack of 5: 0.71 ex
 Trade: cheapest seller asks 1 ex each (1 in stock)         ← trade site, a moment later
 ```
 
 - **Exchange** comes from [poe.ninja](https://poe.ninja/poe2/economy), which builds its prices from the in-game Currency Exchange. The app loads all `currency.ninjaTypes` categories at start and again after 10 minutes.
+- **7-day avg** is the average exchange price of the last 7 days. poe.ninja gives one point per day (the `sparkline` field). Each day uses the exalted price of that day, so a change in the Exalted Orb price does not move the average of other currencies. "now N% lower" compares the current price with the average.
 - **Trade** is the best bulk offer on the trade site (`/api/trade2/exchange`), paid in Exalted Orbs. For Exalted Orbs the offer is paid in Divine Orbs and shown as "N ex per div".
 - Only the best offer is shown, because the next offers often have joke prices (for example 1 div for 1 ex).
 - The bulk exchange has its own rate limit (5 requests in 15 seconds, 10 in 90 seconds). The same currency within 5 minutes uses a cached result.
