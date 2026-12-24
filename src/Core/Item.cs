@@ -51,6 +51,7 @@ public sealed record Item
     public int? EnergyShield { get; init; }
     public DamageRange? PhysicalDamage { get; init; }
     public IReadOnlyList<DamageRange> ElementalDamage { get; init; } = [];
+    public DamageRange? ChaosDamage { get; init; }
     public double? AttacksPerSecond { get; init; }
     public IReadOnlyList<Mod> Mods { get; init; } = [];
     public bool Corrupted { get; init; }
@@ -66,9 +67,16 @@ public sealed record Item
     public double? PhysicalDps =>
         PhysicalDamage is { } d && AttacksPerSecond is { } aps ? d.Average * aps : null;
 
-    /// <summary>(physical + elemental average hit) * APS. Null when the item is not a weapon.</summary>
+    /// <summary>Elemental average hit * APS. Null when the weapon has no elemental damage.</summary>
+    public double? ElementalDps =>
+        AttacksPerSecond is { } aps && ElementalDamage.Count > 0 ? ElementalDamage.Sum(d => d.Average) * aps : null;
+
+    /// <summary>Chaos average hit * APS. Null when the weapon has no chaos damage.</summary>
+    public double? ChaosDps => ChaosDamage is { } d && AttacksPerSecond is { } aps ? d.Average * aps : null;
+
+    /// <summary>(physical + elemental + chaos average hit) * APS. Null when the item is not a weapon.</summary>
     public double? TotalDps =>
-        AttacksPerSecond is { } aps && (PhysicalDamage is not null || ElementalDamage.Count > 0)
-            ? ((PhysicalDamage?.Average ?? 0) + ElementalDamage.Sum(d => d.Average)) * aps
+        AttacksPerSecond is { } aps && (PhysicalDamage is not null || ElementalDamage.Count > 0 || ChaosDamage is not null)
+            ? ((PhysicalDamage?.Average ?? 0) + ElementalDamage.Sum(d => d.Average) + (ChaosDamage?.Average ?? 0)) * aps
             : null;
 }

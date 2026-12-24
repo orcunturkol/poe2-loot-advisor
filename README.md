@@ -54,7 +54,9 @@ Good stats for rule 2. One mod gives one good stat at most.
 
 Mods from socketed runes do not count when `countRuneMods` is `false` (the shipped value is `true`).
 
-Physical DPS = (min + max) / 2 × attacks per second. Total DPS adds the average elemental damage before the multiplication.
+Physical DPS = (min + max) / 2 × attacks per second. Total DPS adds the average elemental and chaos damage before the multiplication.
+
+**DPS line.** Every weapon card shows a DPS line, for example `pDPS 135 · eDPS 20 · DPS 156`. When the weapon has less than 20% quality and is not corrupted, the line also shows `Q20 pDPS`: the physical DPS after you raise the quality to 20%. Quality and the local "increased Physical Damage" mods (runes too) add together, so the app calculates: Q20 pDPS = pDPS × (100 + increased + 20) / (100 + increased + quality). The values are item values only. They do not include your passive tree, gems or other gear.
 
 ## What the app does and does not do
 
@@ -223,7 +225,7 @@ Item class names must be the same as the `Item Class:` line of the copied item t
 
 - The parser reads the item text format of the samples in `tests/Tests/Fixtures`. Unique, unidentified, corrupted items, uncut gems and waystones have no sample yet.
 - "+N to Level of all … Skills" is not used yet, because no sample has this line.
-- Chaos damage on weapons is not part of total DPS, because no sample has it.
+- No real sample has chaos damage on a weapon. The app reads `Chaos Damage: 10-30` and ignores a value in another format.
 - The stat matching uses the English mod text, for example `+94 to maximum Life`.
 - The starting thresholds in `rules.json` are estimates. Adjust them to your game.
 - The price is the lowest asking price of similar items. Rare items with many filters can have few listings.

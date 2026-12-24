@@ -4,7 +4,7 @@ namespace LootAdvisor.Core;
 
 public enum Verdict { Market, Salvage, Disenchant, SellToVendor, CheckYourself, Currency }
 
-public sealed record Decision(Verdict Verdict, IReadOnlyList<string> Reasons, string? Note = null, string? CraftHint = null);
+public sealed record Decision(Verdict Verdict, IReadOnlyList<string> Reasons, string? Note = null, string? CraftHint = null, string? Dps = null);
 
 /// <summary>Applies the rules in order. The first rule that matches wins.</summary>
 public static class RuleEngine
@@ -18,7 +18,7 @@ public static class RuleEngine
 
     public static Decision Decide(Item item, Rules rules)
     {
-        var decision = DecideVerdict(item, rules);
+        var decision = DecideVerdict(item, rules) with { Dps = WeaponDps.Line(item) };
         return decision.Verdict == Verdict.Market ? decision : decision with { CraftHint = CraftHint(item, rules) };
     }
 

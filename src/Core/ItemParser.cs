@@ -111,6 +111,7 @@ public static class ItemParser
             EnergyShield = item.EnergyShield,
             PhysicalDamage = item.PhysicalDamage,
             ElementalDamage = item.ElementalDamage,
+            ChaosDamage = item.ChaosDamage,
             AttacksPerSecond = item.AttacksPerSecond,
             Mods = item.Mods,
             Corrupted = item.Corrupted,
@@ -198,6 +199,10 @@ public static class ItemParser
                     item.ElementalDamage.Add(new DamageRange(Int(e.Groups[1].Value), Int(e.Groups[2].Value)));
                 }
                 break;
+            // No real sample has chaos damage yet. A value in another format is ignored, not an error.
+            case "Chaos Damage" when DamageRangeRx.Match(value) is { Success: true } c:
+                item.ChaosDamage = new DamageRange(Int(c.Groups[1].Value), Int(c.Groups[2].Value));
+                break;
             // Other properties (crit chance, ...) are known but not used.
         }
     }
@@ -278,6 +283,7 @@ public static class ItemParser
         public int? StackSize;
         public Dictionary<string, string> Properties { get; } = new(StringComparer.OrdinalIgnoreCase);
         public List<DamageRange> ElementalDamage { get; } = [];
+        public DamageRange? ChaosDamage;
         public DamageRange? PhysicalDamage;
         public double? AttacksPerSecond;
         public Requirements? Requirements;

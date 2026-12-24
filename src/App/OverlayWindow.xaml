@@ -23,6 +23,7 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <TextBlock x:Name="DpsText" Margin="20,4,0,0" FontSize="13" Foreground="#E0D2B4" TextWrapping="Wrap"/>
             <TextBlock x:Name="CraftText" Margin="20,6,0,0" FontSize="12" Foreground="#F2C33A" TextWrapping="Wrap"/>
             <TextBlock x:Name="PriceText" Margin="20,6,0,0" FontSize="13"
                        Foreground="#C8C8C8" TextWrapping="Wrap"/>

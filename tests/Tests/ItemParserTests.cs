@@ -1,4 +1,4 @@
-using LootAdvisor.Core;
+﻿using LootAdvisor.Core;
 
 namespace LootAdvisor.Tests;
 
@@ -318,5 +318,51 @@ public class ItemParserTests
         var item = ItemParser.Parse(text)!;
         Assert.True(item.ParseFailed);
         Assert.Equal(Verdict.CheckYourself, RuleEngine.Decide(item, ShippedRules()).Verdict);
+    }
+
+    [Fact]
+    public void Dagger_dps_line_has_physical_lightning_and_total()
+    {
+        var item = Fixture("rare-dagger-physical");
+        // phys (34+125)/2 × 1.70 = 135.2, lightning (3+21)/2 × 1.70 = 20.4; quality is 20, so no Q20 value
+        Assert.Equal("pDPS 135 · eDPS 20 · DPS 156", WeaponDps.Line(item));
+    }
+
+    [Fact]
+    public void Mace_without_quality_shows_physical_dps_at_20_quality()
+    {
+        var item = Fixture("rare-one-hand-mace");
+        // (37+62)/2 × 1.45 = 71.8; no local increased physical, so Q20 = 71.8 × 120 / 100 = 86.1
+        Assert.Equal(86.13, WeaponDps.PhysicalDpsAtMaxQuality(item)!.Value, 2);
+        Assert.EndsWith("Q20 pDPS 86", WeaponDps.Line(item));
+    }
+
+    [Fact]
+    public void Q20_counts_local_increased_physical_and_skips_corrupted_items()
+    {
+        var item = new Item
+        {
+            ItemClass = "Daggers", Rarity = Rarity.Rare, Quality = 10,
+            PhysicalDamage = new DamageRange(100, 100), AttacksPerSecond = 1,
+            Mods = [new Mod("50% increased Physical Damage"), new Mod("10% increased Physical Damage", ModKind.Rune)],
+        };
+        // shown = base × 1.70, so Q20 = 100 × 1.80 / 1.70
+        Assert.Equal(105.88, WeaponDps.PhysicalDpsAtMaxQuality(item)!.Value, 2);
+        Assert.Null(WeaponDps.PhysicalDpsAtMaxQuality(item with { Corrupted = true }));
+    }
+
+    [Fact]
+    public void Chaos_damage_counts_in_total_dps_and_a_strange_value_is_ignored()
+    {
+        var item = ItemParser.Parse("Item Class: Wands\nRarity: Rare\nA\nB\n--------\nChaos Damage: 10-30 (chaos)\nAttacks per Second: 1.50")!;
+        Assert.Equal(30, item.ChaosDps!.Value, 2);
+        Assert.Equal(30, item.TotalDps!.Value, 2);
+        Assert.False(ItemParser.Parse("Item Class: Wands\nRarity: Rare\nA\nB\n--------\nChaos Damage: lots")!.ParseFailed);
+    }
+
+    [Fact]
+    public void Armour_has_no_dps_line()
+    {
+        Assert.Null(RuleEngine.Decide(Fixture("rare-body-armour-evasion"), ShippedRules()).Dps);
     }
 }

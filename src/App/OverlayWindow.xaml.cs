@@ -59,6 +59,7 @@ public partial class OverlayWindow : Window
         Card.BorderBrush = brush;
         ReasonList.ItemsSource = decision.Reasons;
         SetLine(NoteText, decision.Note);
+        SetLine(DpsText, decision.Dps);
         SetLine(CraftText, decision.CraftHint is null ? null : "🔨 " + decision.CraftHint);
         SetLine(PriceText, null);
 
