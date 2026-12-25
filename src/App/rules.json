@@ -134,5 +134,16 @@
                     "Breach", "Abyss", "UncutGems", "SoulCores", "Verisium", "Forgemarks", "Idols" ],
     // "online" or "any"
     "tradeStatus": "online"
+  },
+
+  // Upgrade mode (tray menu): Ctrl+C on equipment searches the trade site for a better item.
+  "upgrade": {
+    // The start level. The tray menu changes it and keeps it in state.json next to this file.
+    "characterLevel": 76,
+    // Shown on the card only.
+    "ascendancy": "Assassin",
+    // Every main stat of the upgrade must be this much higher (DPS, or life, total res and defences).
+    "minGainPercent": 20,
+    "listings": 3
   }
 }

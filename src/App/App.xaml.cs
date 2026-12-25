@@ -20,6 +20,9 @@ public partial class App : Application
     private OverlayWindow? _overlay;
     private Forms.NotifyIcon? _tray;
     private bool _paused;
+    private bool _upgradeMode;
+    private int _characterLevel;
+    private string _statePath = "";
     private TradeClient? _trade;
     private NinjaClient? _ninja;
     private CancellationTokenSource? _priceCts;
@@ -41,6 +44,8 @@ public partial class App : Application
                 File.Copy(Path.Combine(AppContext.BaseDirectory, "rules.json"), rulesPath);
             }
             _rules = new RulesStore(rulesPath);
+            _statePath = Path.Combine(Path.GetDirectoryName(rulesPath)!, "state.json");
+            _characterLevel = LoadCharacterLevel() ?? _rules.Current.Upgrade.CharacterLevel;
         }
         catch (Exception ex)
         {
@@ -97,6 +102,14 @@ public partial class App : Application
 
         var rules = _rules.Current;
         var decision = RuleEngine.Decide(item, rules);
+        if (_upgradeMode && decision.Verdict != Verdict.Currency && !item.ParseFailed
+            && UpgradeSearch.Build(item, _characterLevel, rules.Upgrade, rules.Price.Status) is { } upgrade)
+        {
+            _overlay.ShowDecision(new Decision(Verdict.Upgrade, UpgradeSearch.Reasons(item, upgrade, _characterLevel),
+                $"{rules.Upgrade.Ascendancy} · level {_characterLevel}", Dps: decision.Dps), rules.OverlaySeconds);
+            StartUpgradeCheck(upgrade, rules);
+            return;
+        }
         if (decision.Verdict is not (Verdict.Market or Verdict.Currency) && IsExchangeItem(item))
             decision = new Decision(Verdict.Currency, []); // uncut gem, waystone, fragment, ...
         if (decision.Verdict == Verdict.Currency)
@@ -128,6 +141,55 @@ public partial class App : Application
         catch (OperationCanceledException)
         {
             // A newer card replaced this one.
+        }
+    }
+
+    /// <summary>Searches the trade site for the cheapest upgrades. A new card cancels the old request.</summary>
+    private async void StartUpgradeCheck(UpgradeQuery upgrade, Rules rules)
+    {
+        _priceCts?.Cancel();
+        _priceCts = null;
+        if (_trade is null || _overlay is null) return;
+
+        var cts = _priceCts = new CancellationTokenSource();
+        _overlay.SetPrice("Searching upgrades…");
+        try
+        {
+            var result = await _trade.GetUpgradeAsync(upgrade, rules, cts.Token);
+            if (!cts.IsCancellationRequested) _overlay.SetPrice(UpgradeSearch.ResultText(result));
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer card replaced this one.
+        }
+    }
+
+    // state.json keeps the character level from the tray menu. rules.json gives the start value.
+    private int? LoadCharacterLevel()
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(_statePath));
+            return doc.RootElement.GetProperty("characterLevel").GetInt32() is var l and >= 1 and <= 100 ? l : null;
+        }
+        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or KeyNotFoundException
+                                   or InvalidOperationException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private void SetCharacterLevel(int level, Forms.ToolStripMenuItem menu)
+    {
+        _characterLevel = Math.Clamp(level, 1, 100);
+        menu.Text = $"Character level: {_characterLevel}";
+        try
+        {
+            File.WriteAllText(_statePath, $"{{ \"characterLevel\": {_characterLevel} }}");
+        }
+        catch (IOException)
+        {
+            // The level stays for this session.
         }
     }
 
@@ -254,6 +316,29 @@ public partial class App : Application
             if (_paused) _overlay?.Hide();
         };
 
+        var upgradeMode = new Forms.ToolStripMenuItem("Upgrade mode") { CheckOnClick = true };
+        upgradeMode.CheckedChanged += (_, _) =>
+        {
+            _upgradeMode = upgradeMode.Checked;
+            tray.ShowBalloonTip(3000, _upgradeMode ? "Upgrade mode on" : "Upgrade mode off",
+                _upgradeMode ? $"Ctrl+C on equipment searches for better items up to level {_characterLevel}."
+                             : "Ctrl+C shows the normal loot card again.", Forms.ToolTipIcon.Info);
+        };
+
+        // Level up is one click: the first item in the submenu.
+        var level = new Forms.ToolStripMenuItem($"Character level: {_characterLevel}");
+        var up = new Forms.ToolStripMenuItem("Level up (+1)");
+        up.Click += (_, _) => SetCharacterLevel(_characterLevel + 1, level);
+        var down = new Forms.ToolStripMenuItem("Level down (−1)");
+        down.Click += (_, _) => SetCharacterLevel(_characterLevel - 1, level);
+        level.DropDownItems.AddRange([up, down, new Forms.ToolStripSeparator()]);
+        foreach (var preset in new[] { 65, 70, 75, 80, 85, 90, 95, 100 })
+        {
+            var item = new Forms.ToolStripMenuItem($"Level {preset}");
+            item.Click += (_, _) => SetCharacterLevel(preset, level);
+            level.DropDownItems.Add(item);
+        }
+
         var open = new Forms.ToolStripMenuItem("Open rules.json");
         open.Click += (_, _) => Process.Start(new ProcessStartInfo(rulesPath) { UseShellExecute = true });
 
@@ -262,7 +347,7 @@ public partial class App : Application
 
         // The update item must stay first: StartUpdateChecks finds it at index 0.
         var version = new Forms.ToolStripMenuItem($"Version {_updater.CurrentVersion ?? "dev"}") { Enabled = false };
-        tray.ContextMenuStrip.Items.AddRange([update, pause, open, new Forms.ToolStripSeparator(), version, exit]);
+        tray.ContextMenuStrip.Items.AddRange([update, pause, upgradeMode, level, open, new Forms.ToolStripSeparator(), version, exit]);
         return tray;
     }
 

@@ -15,6 +15,9 @@ public sealed record Rules
     public required PriceRules Price { get; init; }
     public required CurrencyRules Currency { get; init; }
 
+    /// <summary>Optional: older rules.json files have no "upgrade" section, so the defaults apply.</summary>
+    public UpgradeRules Upgrade { get; init; } = new();
+
     private static readonly JsonSerializerOptions Options = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -32,6 +35,12 @@ public sealed record Rules
             throw new JsonException("price.minRollPercent must be between 1 and 100.");
         if (rules.Price.Listings is < 1 or > 10)
             throw new JsonException("price.listings must be between 1 and 10.");
+        if (rules.Upgrade.CharacterLevel is < 1 or > 100)
+            throw new JsonException("upgrade.characterLevel must be between 1 and 100.");
+        if (rules.Upgrade.MinGainPercent is < 1 or > 500)
+            throw new JsonException("upgrade.minGainPercent must be between 1 and 500.");
+        if (rules.Upgrade.Listings is < 1 or > 10)
+            throw new JsonException("upgrade.listings must be between 1 and 10.");
 
         var m = rules.Market;
         if (!m.MinLife.ContainsKey(DefaultKey) && !m.MinLife.ContainsKey("Default"))
@@ -150,4 +159,19 @@ public sealed record CurrencyRules
 
     /// <summary>Bulk offer status: "online" or "any".</summary>
     public required string TradeStatus { get; init; }
+}
+
+/// <summary>The upgrade search: a better item that your character can use, cheapest first.</summary>
+public sealed record UpgradeRules
+{
+    /// <summary>The start value. The tray menu changes the level without a change to this file.</summary>
+    public int CharacterLevel { get; init; } = 76;
+
+    /// <summary>Shown on the card. It does not change the search.</summary>
+    public string Ascendancy { get; init; } = "Assassin";
+
+    /// <summary>The main stats of the upgrade must be this much higher than your item.</summary>
+    public int MinGainPercent { get; init; } = 20;
+
+    public int Listings { get; init; } = 3;
 }

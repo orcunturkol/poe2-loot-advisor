@@ -86,6 +86,32 @@ The card shows the price range for each currency and the number of listings, for
 - The User-Agent is `PoE2LootAdvisor/0.1`. The GGG policy asks for an OAuth client id in the User-Agent, but GGG does not accept new applications now.
 - The search and fetch steps follow [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) (MIT license, © its authors). No code was copied. The approach was ported to C#.
 
+## Upgrade check
+
+Use it to find out if it is time to replace an item that you wear.
+
+1. Right-click the tray icon and select **Upgrade mode**.
+2. Set your level in **Character level**. **Level up (+1)** is one click. The start value is 76.
+3. Push Ctrl+C on equipment. The card searches the trade site for a better item that you can use.
+
+```
+UPGRADE CHECK
+Your item needs level 58
+Looking for: pDPS 163+
+Level 76 or lower
+pDPS 135 · eDPS 20 · DPS 156
+Upgrade: Cheapest 3: 1-3 exalted (10000 listed)     ← trade site
+Assassin · level 76
+```
+
+- The search uses the same item class, with a required level at or below your level.
+- Weapons: physical DPS (or total DPS for mostly elemental weapons) at least `upgrade.minGainPercent` higher.
+- Other equipment: life, total elemental resistance and each defence of your item (armour, evasion, ES), all at least `upgrade.minGainPercent` higher.
+- "No upgrade listed: keep your item" means that no listing beats your item in all main stats.
+- The search compares item stats only. It does not know your build, so check the other mods before you buy.
+- The ascendancy shows on the card only. It does not change the search.
+- The level from the tray menu is kept in `%APPDATA%\PoE2LootAdvisor\state.json`.
+
 ## Currency prices
 
 A CURRENCY card has two price lines:
@@ -172,6 +198,8 @@ Tray menu (right-click the icon):
 | Item | Action |
 |---|---|
 | Pause / Resume | Stops or starts the cards. |
+| Upgrade mode | On: Ctrl+C on equipment shows the UPGRADE CHECK card. Off: the normal loot card. |
+| Character level | Level up (+1), level down (−1), or a level from the list. Used by the upgrade check. |
 | Restart to update | Shows when a new version is downloaded. Restarts the app on the new version. |
 | Open rules.json | Opens `%APPDATA%\PoE2LootAdvisor\rules.json` in your editor. |
 | Exit | Closes the app. |
@@ -216,6 +244,10 @@ The app loads `rules.json` again when you save it. If the file has an error, a t
 | `currency.tradePrices` | true / false | Shows the best bulk offer from the trade site on CURRENCY cards. |
 | `currency.ninjaTypes` | list | poe.ninja categories, for example `"Currency"`, `"Runes"`, `"Essences"`. |
 | `currency.tradeStatus` | text | Bulk offer status: `"online"` or `"any"`. |
+| `upgrade.characterLevel` | 1-100 | Start level for the upgrade check, when the tray menu has not set one. Optional, default 76. |
+| `upgrade.ascendancy` | text | Shown on the UPGRADE CHECK card. Optional, default "Assassin". |
+| `upgrade.minGainPercent` | 1-500 | How much better each main stat must be. Optional, default 20. |
+| `upgrade.listings` | 1-10 | How many upgrade listings to read. Optional, default 3. |
 | `salvage.socketMaterial` | text | The material that the card shows for sockets. |
 | `salvage.qualityMaterials` | object | Item class → material for quality, for example `"Wands": "Arcanist's Etcher"`. Quality on a class that is not in this list does not cause SALVAGE. |
 

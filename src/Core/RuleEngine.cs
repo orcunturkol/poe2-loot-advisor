@@ -2,7 +2,7 @@
 
 namespace LootAdvisor.Core;
 
-public enum Verdict { Market, Salvage, Disenchant, SellToVendor, CheckYourself, Currency }
+public enum Verdict { Market, Salvage, Disenchant, SellToVendor, CheckYourself, Currency, Upgrade }
 
 public sealed record Decision(Verdict Verdict, IReadOnlyList<string> Reasons, string? Note = null, string? CraftHint = null, string? Dps = null);
 

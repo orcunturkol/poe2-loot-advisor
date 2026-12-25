@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -210,6 +210,30 @@ public sealed class TradeClient(HttpClient http, TimeProvider time, string? stat
         try
         {
             var result = await SearchAndFetchAsync(body, rules.Price, ct);
+            if (result.Problem is null)
+                lock (_cache) _cache[key] = (now, result);
+            return result;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException
+                                   || (ex is TaskCanceledException && !ct.IsCancellationRequested))
+        {
+            return PriceResult.Fail("failed");
+        }
+    }
+
+    /// <summary>The cheapest upgrades for the item. Same cache and rate limits as the price check.</summary>
+    public async Task<PriceResult> GetUpgradeAsync(UpgradeQuery query, Rules rules, CancellationToken ct = default)
+    {
+        var body = query.Body.ToJsonString();
+        var key = rules.Price.League + "|" + body;
+        var now = time.GetUtcNow();
+        lock (_cache)
+        {
+            if (_cache.TryGetValue(key, out var hit) && now - hit.At < ResultCacheAge) return hit.Result;
+        }
+        try
+        {
+            var result = await SearchAndFetchAsync(body, rules.Price with { Listings = rules.Upgrade.Listings }, ct);
             if (result.Problem is null)
                 lock (_cache) _cache[key] = (now, result);
             return result;
