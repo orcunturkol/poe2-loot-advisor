@@ -17,7 +17,7 @@
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <AssemblyName>PoE2LootAdvisor</AssemblyName>
     <!-- The release workflow checks that the tag v<Version> matches this value. -->
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <!-- Program.Main starts Velopack before WPF, so App.xaml must not create its own Main. -->
     <StartupObject>LootAdvisor.App.Program</StartupObject>
     <RootNamespace>LootAdvisor.App</RootNamespace>
