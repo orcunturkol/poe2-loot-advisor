@@ -1,4 +1,4 @@
-using LootAdvisor.Core;
+﻿using LootAdvisor.Core;
 using LootAdvisor.Core.Pricing;
 
 namespace LootAdvisor.Tests;
@@ -55,6 +55,14 @@ public class ExchangeItemTests
     [InlineData("-10(-15--5)% to Chaos Resistance", 50)]
     [InlineData("+94 to maximum Life", null)]
     public void Roll_is_the_place_in_the_range(string line, int? roll) => Assert.Equal(roll, ItemParser.Roll(line));
+
+    [Fact]
+    public void Magic_waystone_finds_its_base_inside_the_name()
+    {
+        var item = Fixture("magic-waystone");
+        Assert.Equal("Thunderous Waystone (Tier 11)", item.Name);
+        Assert.Contains("Waystone (Tier 11)", ExchangeNames.Candidates(item));
+    }
 
     [Fact]
     public void Parser_keeps_property_lines_without_value_tags()

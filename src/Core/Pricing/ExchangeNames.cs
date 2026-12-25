@@ -10,10 +10,15 @@ public static class ExchangeNames
 {
     private static readonly Regex FirstNumber = new(@"\d+");
 
+    // A magic waystone has its base inside its name: "Thunderous Waystone (Tier 11)".
+    private static readonly Regex WaystoneBase = new(@"\bWaystone \(Tier \d+\)$");
+
     public static IEnumerable<string> Candidates(Item item)
     {
         var names = new[] { item.BaseType, item.Name }.OfType<string>().Distinct().ToList();
         foreach (var name in names) yield return name;
+        foreach (var name in names)
+            if (WaystoneBase.Match(name) is { Success: true } w && w.Value != name) yield return w.Value;
 
         foreach (var name in names)
         {

@@ -1,0 +1,15 @@
+Item Class: Waystones
+Rarity: Magic
+Thunderous Waystone (Tier 11)
+--------
+Monster Level: 75
+Revives Available: 5
+Pack Size: +8% (augmented)
+Waystone Drop Chance: +15% (augmented)
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Thunderous" (Tier: 1) }
+Monsters deal 17(15-19)% of Damage as Extra Lightning
+--------
+Can be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.
