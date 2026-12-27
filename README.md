@@ -68,7 +68,30 @@ The app follows the [GGG third-party policy](https://www.pathofexile.com/develop
 - It sends requests to the trade site only for MARKET and CURRENCY cards, and only when `price.enabled` or `currency.tradePrices` is `true`. It reads poe.ninja for exchange prices when `currency.exchangePrices` is `true`.
 - It reads the clipboard once for each clipboard change, and only when the window in front is the game. The game window has the title `Path of Exile 2` and the class `POEWindowClass`.
 - Text that is not a PoE2 item is ignored and not logged.
+- It reads the screen only when you push Ctrl+Alt+R and the game is in front. It copies the pixels of the game window from the screen, reads the text with the built-in Windows OCR, and then discards the image. The image is never saved or sent. The app registers Ctrl+Alt+R with `RegisterHotKey`, which only listens: it does not send keys and does not watch other keys.
 - The card does not take focus. A click on the card closes it. The click goes to the card only, never to the game.
+
+## Recipe values (Ctrl+Alt+R)
+
+Use it on lists of rewards, for example the **Runeshape Combinations** list of Runes of Aldur.
+
+1. Open the list in the game.
+2. Push **Ctrl+Alt+R**.
+3. A RECIPE VALUES card shows each reward line with its poe.ninja value, the best first.
+
+```
+RECIPE VALUES
+6x Arcanist's Etcher: 3.6 ex  ← best
+4x Arcanist's Etcher: 2.4 ex
+6x Blacksmith's Whetstone: 1.8 ex
+...
+Prices from poe.ninja · runeshape cost not counted
+```
+
+- The app reads only lines like `6x Item name`. Other text on the screen is ignored.
+- OCR can read a letter wrong. The app then uses the nearest poe.ninja name, with at most 2 different letters.
+- The value does not include the runeshapes that you use, because OCR cannot read the rune icons.
+- The English OCR language must be installed in Windows (Settings → Time & language → Language). It is installed on most English and Turkish Windows systems.
 
 ## Price check
 

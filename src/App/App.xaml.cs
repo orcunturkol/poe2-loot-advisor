@@ -17,6 +17,7 @@ public partial class App : Application
 
     private RulesStore? _rules;
     private ClipboardWatcher? _clipboard;
+    private ScreenReader? _screen;
     private OverlayWindow? _overlay;
     private Forms.NotifyIcon? _tray;
     private bool _paused;
@@ -73,6 +74,17 @@ public partial class App : Application
         if (startRules.Price.Enabled) _ = _trade.LoadStatsAsync();
         _ = _trade.LoadStaticAsync(); // exchange ids: needed to find uncut gems, waystones and fragments
         if (startRules.Currency.ExchangePrices) _ = _ninja.GetAsync(startRules.Price.League, startRules.Currency.NinjaTypes);
+
+        try
+        {
+            _screen = new ScreenReader();
+            _screen.Pressed += OnReadScreen;
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            _tray.ShowBalloonTip(5000, $"{ScreenReader.KeyName} is in use",
+                "Another app uses this key. The recipe reader is off.", Forms.ToolTipIcon.Warning);
+        }
 
         _clipboard = new ClipboardWatcher();
         _clipboard.Changed += OnClipboardChanged;
@@ -137,6 +149,37 @@ public partial class App : Application
         {
             var result = await _trade.GetPriceAsync(item, rules, cts.Token);
             if (!cts.IsCancellationRequested) _overlay.SetPrice(PriceText.Format(result));
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer card replaced this one.
+        }
+    }
+
+    /// <summary>
+    /// Ctrl+Alt+R in the game: reads the screen once and prices the "Nx Item" reward lines,
+    /// for example the Runeshape Combinations list.
+    /// </summary>
+    private async void OnReadScreen()
+    {
+        if (_paused || _rules is null || _overlay is null || _ninja is null || !GameWindow.IsForeground()) return;
+        _priceCts?.Cancel();
+        var cts = _priceCts = new CancellationTokenSource();
+        var rules = _rules.Current;
+        var started = Stopwatch.GetTimestamp();
+        try
+        {
+            var lines = await ScreenReader.ReadForegroundAsync();
+            var rows = Core.Pricing.RecipeValues.Parse(lines);
+            var snapshot = await _ninja.GetAsync(rules.Price.League, rules.Currency.NinjaTypes, cts.Token);
+            if (cts.IsCancellationRequested) return;
+
+            List<string> reasons = rows.Count == 0 ? ["No \"6x Item\" reward lines found on the screen"]
+                : snapshot is null ? ["Loading exchange prices…"]
+                : Core.Pricing.RecipeValues.Lines(rows, snapshot);
+            _overlay.ShowDecision(new Decision(Verdict.Recipes, reasons, "Prices from poe.ninja · runeshape cost not counted"),
+                rules.OverlaySeconds);
+            MeasureLog($"screen read {MsSince(started):F0} ms, {rows.Count} reward lines");
         }
         catch (OperationCanceledException)
         {
@@ -378,6 +421,7 @@ public partial class App : Application
     {
         _priceCts?.Cancel();
         _clipboard?.Dispose();
+        _screen?.Dispose();
         _rules?.Dispose();
         if (_tray is not null) _tray.Visible = false;
         _tray?.Dispose();

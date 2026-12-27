@@ -125,6 +125,7 @@ public partial class OverlayWindow : Window
         Verdict.SellToVendor => ("VENDOR", Color.FromRgb(0xE0, 0xE0, 0xE0)),
         Verdict.Currency => ("CURRENCY", Color.FromRgb(0xD9, 0xA4, 0x41)),
         Verdict.Upgrade => ("UPGRADE CHECK", Color.FromRgb(0x5F, 0xD3, 0xD3)),
+        Verdict.Recipes => ("RECIPE VALUES", Color.FromRgb(0xD9, 0xA4, 0x41)),
         _ => ("CHECK MANUALLY", Color.FromRgb(0xC0, 0x8C, 0xF0)),
     };
 }

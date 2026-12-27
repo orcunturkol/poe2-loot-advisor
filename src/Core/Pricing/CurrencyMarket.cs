@@ -24,6 +24,42 @@ public sealed class NinjaSnapshot
 
     public CurrencyQuote? Find(string? name) => name is not null && _byName.TryGetValue(name, out var q) ? q : null;
 
+    /// <summary>
+    /// The exact name, or the nearest name with at most 2 wrong letters. For text from OCR, where a letter
+    /// can be wrong ("Arcanlst's Etcher"). Null when no name is near enough.
+    /// </summary>
+    public CurrencyQuote? FindClosest(string name)
+    {
+        if (Find(name) is { } exact) return exact;
+        var key = Letters(name);
+        return _byName.Values
+            .Select(q => (Quote: q, Distance: Distance(key, Letters(q.Name))))
+            .Where(x => x.Distance <= 2)
+            .OrderBy(x => x.Distance)
+            .Select(x => x.Quote)
+            .FirstOrDefault();
+    }
+
+    private static string Letters(string s) => new(s.Where(char.IsLetter).Select(char.ToLowerInvariant).ToArray());
+
+    private static int Distance(string a, string b)
+    {
+        if (Math.Abs(a.Length - b.Length) > 2) return int.MaxValue;
+        var row = Enumerable.Range(0, b.Length + 1).ToArray();
+        for (var i = 1; i <= a.Length; i++)
+        {
+            var prev = row[0];
+            row[0] = i;
+            for (var j = 1; j <= b.Length; j++)
+            {
+                var cur = row[j];
+                row[j] = Math.Min(Math.Min(row[j] + 1, row[j - 1] + 1), prev + (a[i - 1] == b[j - 1] ? 0 : 1));
+                prev = cur;
+            }
+        }
+        return row[b.Length];
+    }
+
     /// <summary>The first exchange name of the item that poe.ninja knows.</summary>
     public CurrencyQuote? FindFor(Item item) => ExchangeNames.Candidates(item).Select(Find).FirstOrDefault(q => q is not null);
 
