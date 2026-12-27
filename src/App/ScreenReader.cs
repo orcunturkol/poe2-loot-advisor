@@ -52,8 +52,20 @@ internal sealed class ScreenReader : IDisposable
 
         int w = r.Right - r.Left, h = r.Bottom - r.Top;
         if (w <= 0 || h <= 0) return [];
-        using var image = new Bitmap(w, h, PixelFormat.Format32bppArgb);
-        using (var g = Graphics.FromImage(image)) g.CopyFromScreen(r.Left, r.Top, 0, 0, new Size(w, h));
+        using var screen = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        using (var g = Graphics.FromImage(screen)) g.CopyFromScreen(r.Left, r.Top, 0, 0, new Size(w, h));
+
+        // The game font is small for OCR: 2x larger text finds every line and reads "1x" better.
+        // The size stays under the OCR limit.
+        var scale = Math.Min(2.0, OcrEngine.MaxImageDimension / (double)Math.Max(w, h));
+        int sw = (int)(w * scale), sh = (int)(h * scale);
+        using var image = new Bitmap(sw, sh, PixelFormat.Format32bppArgb);
+        using (var g = Graphics.FromImage(image))
+        {
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.DrawImage(screen, 0, 0, sw, sh);
+        }
+        (w, h) = (sw, sh);
 
         var data = image.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
         var bytes = new byte[data.Stride * h];

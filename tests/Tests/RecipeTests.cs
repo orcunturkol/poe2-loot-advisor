@@ -1,4 +1,4 @@
-using LootAdvisor.Core.Pricing;
+﻿using LootAdvisor.Core.Pricing;
 
 namespace LootAdvisor.Tests;
 
@@ -29,8 +29,9 @@ public class RecipeTests
     public void Parse_keeps_only_reward_lines_and_fixes_the_quote()
     {
         var rows = RecipeValues.Parse(Screen);
-        Assert.Equal(6, rows.Count);
-        Assert.Equal(new RecipeLine(6, "Arcanist's Etcher"), rows[1]);
+        Assert.Equal(6, rows.Count(r => r.Counted)); // "Runeshape Combinations" is only an uncounted candidate
+        Assert.Equal(6, RecipeValues.Lines(rows, NinjaSnapshot.Parse([Ninja])).Count);
+        Assert.Contains(new RecipeLine(6, "Arcanist's Etcher"), rows);
     }
 
     [Fact]
@@ -51,5 +52,28 @@ public class RecipeTests
         Assert.Null(snapshot.FindClosest("Ancient Rune of Power"));
         Assert.Equal("2x Ancient Rune of Power: no price",
             RecipeValues.Lines([new(2, "Ancient Rune of Power")], snapshot)[0]);
+    }
+
+    // OCR of a real Warding Rune list: at 1x it loses "1x" or reads "IX"; at 2x it reads "lx".
+    private static readonly string[] WardingAt1x =
+        ["Runeshape Combimüou", "Warding Rune of Hollowing", "IX Warding Rune of Equinox", "Warding Rune of Obsession"];
+    private static readonly string[] WardingAt2x =
+        ["Ruweshape Combimüou", "lx Warding Rune of Hollowing", "lx Warding Rune of Bodyguards"];
+
+    private const string NinjaRunes = """
+        {"core":{"rates":{"exalted":300},"primary":"divine"},
+         "lines":[{"id":"h","primaryValue":0.01},{"id":"e","primaryValue":0.02},{"id":"o","primaryValue":0.005},{"id":"b","primaryValue":0.1}],
+         "items":[{"id":"h","name":"Warding Rune of Hollowing"},{"id":"e","name":"Warding Rune of Equinox"},
+                  {"id":"o","name":"Warding Rune of Obsession"},{"id":"b","name":"Warding Rune of Bodyguards"}]}
+        """;
+
+    [Fact]
+    public void Ocr_count_letters_mean_one_and_lines_without_count_need_a_known_name()
+    {
+        var snapshot = NinjaSnapshot.Parse([NinjaRunes]);
+        Assert.Equal(["1x Warding Rune of Equinox: 6 ex  ← best", "1x Warding Rune of Hollowing: 3 ex", "1x Warding Rune of Obsession: 1.5 ex"],
+            RecipeValues.Lines(RecipeValues.Parse(WardingAt1x), snapshot));
+        Assert.Equal("1x Warding Rune of Bodyguards: 30 ex  ← best",
+            RecipeValues.Lines(RecipeValues.Parse(WardingAt2x), snapshot)[0]);
     }
 }
